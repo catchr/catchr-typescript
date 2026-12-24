@@ -55,6 +55,50 @@
                     "command": "me"
                 }
             }
+        },
+        "/usage": {
+            "get": {
+                "operationId": "getUsage",
+                "tags": [
+                    "Organization"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Usage resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Usage"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Get organization usage and limits for the last 30 days",
+                "description": "Get organization usage and limits for the last 30 days",
+                "parameters": [],
+                "x-catchr-cli": {
+                    "command": "usage"
+                }
+            }
         }
     },
     "components": {
@@ -82,6 +126,95 @@
                     },
                     "name": {
                         "type": "string"
+                    }
+                }
+            },
+            "Usage": {
+                "type": "object",
+                "required": [
+                    "period_start",
+                    "as_of",
+                    "summary",
+                    "platforms",
+                    "accounts"
+                ],
+                "properties": {
+                    "period_start": {
+                        "type": "string"
+                    },
+                    "as_of": {
+                        "type": "string"
+                    },
+                    "summary": {
+                        "$ref": "#/components/schemas/UsageSummary"
+                    },
+                    "platforms": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "accounts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UsageAccount"
+                        }
+                    }
+                }
+            },
+            "UsageAccount": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "platform",
+                    "last_used_at"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "platform": {
+                        "type": "string"
+                    },
+                    "last_used_at": {
+                        "type": "string"
+                    }
+                }
+            },
+            "UsageQuota": {
+                "type": "object",
+                "required": [
+                    "used",
+                    "limit"
+                ],
+                "properties": {
+                    "used": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "UsageSummary": {
+                "type": "object",
+                "required": [
+                    "platforms",
+                    "accounts"
+                ],
+                "properties": {
+                    "platforms": {
+                        "$ref": "#/components/schemas/UsageQuota"
+                    },
+                    "accounts": {
+                        "$ref": "#/components/schemas/UsageQuota"
                     }
                 }
             }
