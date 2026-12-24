@@ -1,0 +1,11 @@
+{
+  "name": "@catchr/sdk",
+  "version": "0.1.0",
+  "description": "Catchr public API client",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": { "build": "tsc", "prepack": "npm run build" },
+  "engines": { "node": ">=20" },
+  "devDependencies": { "typescript": "5.9.3" }
+}

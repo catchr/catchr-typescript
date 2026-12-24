@@ -1,0 +1,103 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Catchr Public API",
+        "description": "",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "https://api.catchr.io/v1",
+            "description": ""
+        }
+    ],
+    "paths": {
+        "/me": {
+            "get": {
+                "operationId": "getIdentity",
+                "tags": [
+                    "Organization"
+                ],
+                "responses": {
+                    "401": {
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Me resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Me"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Identify the organization associated with the API key",
+                "description": "Identify the organization associated with the API key",
+                "parameters": [],
+                "x-catchr-cli": {
+                    "command": "me"
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Me": {
+                "type": "object",
+                "required": [
+                    "organization"
+                ],
+                "properties": {
+                    "organization": {
+                        "$ref": "#/components/schemas/Organization"
+                    }
+                }
+            },
+            "Organization": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "securitySchemes": {
+            "BearerKey": {
+                "type": "http",
+                "description": "",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "security": [
+        {
+            "BearerKey": []
+        }
+    ],
+    "tags": []
+}
