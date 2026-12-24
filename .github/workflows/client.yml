@@ -1,7 +1,7 @@
 name: Client
 on:
   push:
-    branches: [main, 'sync/**']
+    branches: [main]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -22,21 +22,3 @@ jobs:
       - if: hashFiles('Cargo.toml') != ''
         run: rustup toolchain install 1.91.1 --profile minimal --component rustfmt,clippy && rustup override set 1.91.1
       - run: python3 verify.py
-
-  propose:
-    needs: verify
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/sync/')
-    permissions:
-      contents: read
-      pull-requests: write
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Request review of the generated update
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ "$(gh pr list -R "$GITHUB_REPOSITORY" --head "$GITHUB_REF_NAME" --json number --jq length)" = 0 ]; then
-            gh pr create -R "$GITHUB_REPOSITORY" -B main -H "$GITHUB_REF_NAME" \
-              --title "Update Catchr public API client" \
-              --body "Generated from Atome ${GITHUB_REF_NAME#sync/}. Client verification passed. Review the contract and client diff before merging."
-          fi

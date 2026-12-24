@@ -17,12 +17,15 @@ import * as runtime from '../runtime';
 import type {
   GetIdentity401Response,
   Me,
+  Usage,
 } from '../models/index';
 import {
     GetIdentity401ResponseFromJSON,
     GetIdentity401ResponseToJSON,
     MeFromJSON,
     MeToJSON,
+    UsageFromJSON,
+    UsageToJSON,
 } from '../models/index';
 
 /**
@@ -66,6 +69,45 @@ export class OrganizationApi extends runtime.BaseAPI {
      */
     async getIdentity(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Me> {
         const response = await this.getIdentityRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Get organization usage and limits for the last 30 days
+     * Get organization usage and limits for the last 30 days
+     */
+    async getUsageRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Usage>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("BearerKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/usage`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => UsageFromJSON(jsonValue));
+    }
+
+    /**
+     * Get organization usage and limits for the last 30 days
+     * Get organization usage and limits for the last 30 days
+     */
+    async getUsage(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Usage> {
+        const response = await this.getUsageRaw(initOverrides);
         return await response.value();
     }
 

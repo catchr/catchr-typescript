@@ -11,8 +11,13 @@ src/generated/index.ts
 src/generated/models/GetIdentity401Response.ts
 src/generated/models/Me.ts
 src/generated/models/Organization.ts
+src/generated/models/Usage.ts
+src/generated/models/UsageAccount.ts
+src/generated/models/UsageQuota.ts
+src/generated/models/UsageSummary.ts
 src/generated/models/index.ts
 src/generated/runtime.ts
 src/index.ts
 tsconfig.json
+usage.json
 verify.py

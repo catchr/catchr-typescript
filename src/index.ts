@@ -17,4 +17,8 @@ export class Catchr {
   me(): Promise<api.Me> {
     return new api.OrganizationApi(this.config).getIdentity();
   }
+
+  usage(): Promise<api.Usage> {
+    return new api.OrganizationApi(this.config).getUsage();
+  }
 }
