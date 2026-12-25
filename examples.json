@@ -1,0 +1,89 @@
+{
+  "listConnectors": [
+    "connectors",
+    "list",
+    "--category",
+    "ads",
+    "--capability",
+    "source"
+  ],
+  "getConnector": [
+    "connectors",
+    "get",
+    "facebook-ads"
+  ],
+  "listConnectorActions": [
+    "connectors",
+    "actions",
+    "list",
+    "facebook-ads"
+  ],
+  "getConnectorAction": [
+    "connectors",
+    "actions",
+    "get",
+    "facebook-ads",
+    "unknown"
+  ],
+  "getConnectorDestination": [
+    "connectors",
+    "destination",
+    "big-query"
+  ],
+  "listConnectorFields": [
+    "connectors",
+    "source",
+    "fields",
+    "amazon-ads",
+    "--kind",
+    "metric",
+    "--limit",
+    "2",
+    "--options",
+    "{\"report\":\"SPONSORED_PRODUCTS\"}"
+  ],
+  "getConnectorField": [
+    "connectors",
+    "source",
+    "field",
+    "shopify",
+    "customer/city"
+  ],
+  "sourceFields": [
+    "connectors",
+    "source",
+    "fields",
+    "shopify",
+    "--source-id",
+    "123",
+    "--account-id",
+    "456"
+  ],
+  "sourceField": [
+    "connectors",
+    "source",
+    "field",
+    "shopify",
+    "clicks",
+    "--source-id",
+    "123",
+    "--account-id",
+    "456"
+  ],
+  "fieldOptions": [
+    "connectors",
+    "source",
+    "fields",
+    "facebook-ads",
+    "--options",
+    "{\"attribution_window\": [\"1d_click\", \"1d_view\"], \"use_account_attribution_setting\": false}"
+  ],
+  "integerOption": [
+    "connectors",
+    "source",
+    "fields",
+    "ahrefs",
+    "--options",
+    "{\"result_limit\":100}"
+  ]
+}

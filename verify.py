@@ -1,5 +1,6 @@
 """Build the package, then check successful authentication and rejection."""
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import urlsplit, parse_qs, unquote
 import json
 import os
 from pathlib import Path
@@ -17,16 +18,69 @@ USAGE = json.loads((ROOT / 'usage.json').read_text())
 RESPONSES = {'/v1/me': EXPECTED, '/v1/usage': USAGE}
 
 
+FB = {'platform': 'facebook-ads', 'name': 'Facebook Ads', 'category': 'ads',
+      'description': 'Campaign performance', 'logo_url': None, 'capabilities': ['source']}
+OPTION = {'id': 'attribution_window', 'name': 'Attribution', 'type': 'string', 'multiple': True,
+          'default': ['1d_click'], 'required': False, 'description': None,
+          'values': [{'value': '1d_click', 'label': '1 day click', 'exclusive': False}]}
+FLAG = {**OPTION, 'id': 'use_account_attribution_setting', 'type': 'boolean', 'default': False, 'multiple': False, 'values': None}
+LIMIT = {**OPTION, 'id': 'result_limit', 'type': 'integer', 'default': 1000, 'multiple': False,
+         'values': [{'value': n, 'label': str(n), 'exclusive': False} for n in (100, 1000)]}
+FIELD = {'id': 'clicks', 'name': 'Clicks', 'description': None, 'kind': 'metric',
+         'type': 'number', 'group': None, 'unit': None, 'origin': 'native'}
+BASE = '/v1/connectors'
+FB_PATH = BASE + '/facebook-ads'
+REPORT = BASE + '/amazon-ads/source/fields'
+SOURCE = BASE + '/shopify/source/fields'
+CONTEXT = {'source_id': ['123'], 'account_id': ['456']}
+RESPONSES.update({
+    SOURCE: {'platform': 'shopify', 'fields': [FIELD], 'options': [],
+             'pagination': {'limit': 25, 'total': 1, 'next_cursor': None}},
+    SOURCE+'/clicks': {'platform': 'shopify', 'field': FIELD},
+    BASE: {'connectors': [FB]},
+    FB_PATH: {**FB, 'capabilities': {'source': {'authentication': 'oauth2', 'supports_unified': True,
+              'supports_dynamic_fields': True, 'options': [OPTION, FLAG]}, 'destination': None, 'actions': None}},
+    FB_PATH+'/actions': {'platform': 'facebook-ads', 'operations': []},
+    BASE+'/ahrefs/source/fields': {'platform': 'ahrefs', 'fields': [FIELD], 'options': [LIMIT],
+                                   'pagination': {'limit': 25, 'total': 1, 'next_cursor': None}},
+    REPORT: {'platform': 'amazon-ads', 'fields': [FIELD], 'options': [{**OPTION, 'id': 'report', 'multiple': False, 'default': 'SPONSORED_PRODUCTS', 'values': None}],
+                               'pagination': {'limit': 2, 'total': 1, 'next_cursor': None}},
+    BASE+'/shopify/source/fields/customer/city': {'platform': 'shopify', 'field': {
+        **FIELD, 'id': 'customer/city', 'name': 'Customer city', 'kind': 'dimension', 'type': 'text'}},
+    BASE+'/big-query/destination': {'platform': 'big-query', 'destination': {'authentication': 'service_account', 'options': []}},
+    FB_PATH+'/source/fields': {'platform': 'facebook-ads', 'fields': [FIELD], 'options': [OPTION, FLAG],
+                               'pagination': {'limit': 25, 'total': 1, 'next_cursor': None}},
+})
+
+
 class Fixture(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path not in RESPONSES:
+        path = urlsplit(self.path)
+        route = unquote(path.path)
+        if route not in RESPONSES:
             self.send_error(404)
             return
+        expected = {SOURCE: CONTEXT, SOURCE+'/clicks': CONTEXT,
+                    BASE: {'category': ['ads'], 'capability': ['source']},
+                    BASE+'/ahrefs/source/fields': {'options[result_limit]': ['100']},
+                    REPORT: {'kind': ['metric'], 'limit': ['2'], 'options[report]': ['SPONSORED_PRODUCTS']},
+                    FB_PATH+'/source/fields': {'options[attribution_window][0]': ['1d_click'],
+                                               'options[attribution_window][1]': ['1d_view'],
+                                               'options[use_account_attribution_setting]': ['false']}}
+        params = parse_qs(path.query)
+        if params.get('options[use_account_attribution_setting]') == ['0']:
+            params['options[use_account_attribution_setting]'] = ['false']
+        if params != expected.get(route, {}):
+            self.send_error(400)
+            return
+        self.respond(route)
+
+    def respond(self, path):
         authorized = self.headers.get('Authorization') == 'Bearer ' + KEY
         self.send_response(200 if authorized else 401)
         self.send_header('Content-Type', 'application/json')
         self.end_headers()
-        self.wfile.write(json.dumps(RESPONSES[self.path] if authorized else {'message': 'Invalid company credentials.'}).encode())
+        self.wfile.write(json.dumps(RESPONSES[path] if authorized else {'message': 'Invalid company credentials.'}).encode())
 
 
 def run(*args):
@@ -98,6 +152,42 @@ def test(command, url, *, fixture=False):
             raise RuntimeError('Invalid usage CLI display')
         if fixture and ('Unlimited' not in human.stdout or 'Search' not in human.stdout):
             raise RuntimeError('Missing usage details')
+    for name, args in json.loads(Path('examples.json').read_text()).items():
+        if not fixture and name in ('sourceFields', 'sourceField'):
+            continue  # Synthetic IDs only exist on the fixture server.
+        result = call([command[0], *args, '--json'] if cli else [*command, name])
+        if name == 'getConnectorAction':
+            if not result.returncode or '404' not in result.stderr:
+                raise RuntimeError(f'{name} expected 404, got {result.stderr}')
+            continue
+        if result.returncode:
+            raise RuntimeError(name + ' ' + result.stderr)
+        payload = json.loads(result.stdout)
+        if name in ('fieldOptions', 'integerOption'):
+            options = {o['id']: o for o in payload['options']}
+            if name == 'fieldOptions':
+                window = options['attribution_window']
+                flag = options['use_account_attribution_setting']
+                if window['type'] != 'string' or not window['multiple'] or flag['type'] != 'boolean' or flag['default'] is not False:
+                    raise RuntimeError('Invalid string list or boolean metadata')
+            else:
+                limit = options['result_limit']
+                if limit['type'] != 'integer' or limit['default'] != 1000 or [c['value'] for c in limit['values']] != [100, 1000]:
+                    raise RuntimeError('Invalid integer metadata')
+        valid = {
+            'listConnectors': lambda d: all(c['category'] == 'ads' for c in d['connectors']) and any(c['platform'] == 'facebook-ads' for c in d['connectors']),
+            'getConnector': lambda d: d['capabilities']['source']['authentication'] == 'oauth2' and len(d['capabilities']['source']['options']) > 0,
+            'sourceFields': lambda d: d['fields'][0]['id'] == 'clicks',
+            'sourceField': lambda d: d['field']['id'] == 'clicks',
+            'getConnectorField': lambda d: d['field']['id'] == 'customer/city',
+            'listConnectorFields': lambda d: d['platform'] == 'amazon-ads' and d['options'][0]['id'] == 'report' and d['pagination']['limit'] == 2 and d['fields'][0]['kind'] == 'metric',
+            'integerOption': lambda d: d['platform'] == 'ahrefs',
+            'fieldOptions': lambda d: d['platform'] == 'facebook-ads' and bool(d['options']),
+            'getConnectorDestination': lambda d: d['destination']['authentication'] == 'service_account',
+            'listConnectorActions': lambda d: d['operations'] == [],
+        }
+        if not valid[name](payload):
+            raise RuntimeError('Unexpected response for ' + name)
     print('PASS', ROOT.name, url, flush=True)
 
 

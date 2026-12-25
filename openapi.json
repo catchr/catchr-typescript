@@ -12,6 +12,530 @@
         }
     ],
     "paths": {
+        "/connectors": {
+            "get": {
+                "operationId": "listConnectors",
+                "tags": [
+                    "Connectors"
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Invalid parameters"
+                    },
+                    "401": {
+                        "description": "Missing or invalid company API key"
+                    },
+                    "200": {
+                        "description": "ConnectorList resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConnectorList"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "List available connectors",
+                "description": "List available connectors",
+                "parameters": [
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "description": "Category slug such as ads",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "capability",
+                        "in": "query",
+                        "description": "source, destination or actions",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ],
+                "x-catchr-cli": {
+                    "command": "connectors list"
+                }
+            }
+        },
+        "/connectors/{platform}": {
+            "get": {
+                "operationId": "getConnector",
+                "tags": [
+                    "Connectors"
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Invalid parameters"
+                    },
+                    "401": {
+                        "description": "Missing or invalid company API key"
+                    },
+                    "404": {
+                        "description": "Connector, capability or resource unavailable"
+                    },
+                    "200": {
+                        "description": "Connector resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Connector"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Describe the capabilities and options of a connector",
+                "description": "Describe the capabilities and options of a connector",
+                "parameters": [
+                    {
+                        "name": "platform",
+                        "in": "path",
+                        "description": "Connector identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "x-catchr-cli": {
+                    "command": "connectors get"
+                }
+            }
+        },
+        "/connectors/{platform}/actions": {
+            "get": {
+                "operationId": "listConnectorActions",
+                "tags": [
+                    "Connectors"
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Invalid parameters"
+                    },
+                    "401": {
+                        "description": "Missing or invalid company API key"
+                    },
+                    "404": {
+                        "description": "Connector, capability or resource unavailable"
+                    },
+                    "200": {
+                        "description": "ConnectorActions resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConnectorActions"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "List supported actions",
+                "description": "List supported actions",
+                "parameters": [
+                    {
+                        "name": "platform",
+                        "in": "path",
+                        "description": "ConnectorActions identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "x-catchr-cli": {
+                    "command": "connectors actions list"
+                }
+            }
+        },
+        "/connectors/{platform}/actions/{id}": {
+            "get": {
+                "operationId": "getConnectorAction",
+                "tags": [
+                    "Connectors"
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Invalid parameters"
+                    },
+                    "401": {
+                        "description": "Missing or invalid company API key"
+                    },
+                    "404": {
+                        "description": "Connector, capability or resource unavailable"
+                    },
+                    "200": {
+                        "description": "ConnectorAction resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConnectorAction"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Describe an available action",
+                "description": "Describe an available action",
+                "parameters": [
+                    {
+                        "name": "platform",
+                        "in": "path",
+                        "description": "ConnectorAction identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ConnectorAction identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "x-catchr-cli": {
+                    "command": "connectors actions get"
+                }
+            }
+        },
+        "/connectors/{platform}/destination": {
+            "get": {
+                "operationId": "getConnectorDestination",
+                "tags": [
+                    "Connectors"
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Invalid parameters"
+                    },
+                    "401": {
+                        "description": "Missing or invalid company API key"
+                    },
+                    "404": {
+                        "description": "Connector, capability or resource unavailable"
+                    },
+                    "200": {
+                        "description": "ConnectorDestination resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConnectorDestination"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Describe destination job options",
+                "description": "Describe destination job options",
+                "parameters": [
+                    {
+                        "name": "platform",
+                        "in": "path",
+                        "description": "ConnectorDestination identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "x-catchr-cli": {
+                    "command": "connectors destination"
+                }
+            }
+        },
+        "/connectors/{platform}/source/fields": {
+            "get": {
+                "operationId": "listConnectorFields",
+                "tags": [
+                    "Connectors"
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Invalid parameters"
+                    },
+                    "401": {
+                        "description": "Missing or invalid company API key"
+                    },
+                    "502": {
+                        "description": "Unable to discover provider fields"
+                    },
+                    "404": {
+                        "description": "Connector, capability or resource unavailable"
+                    },
+                    "200": {
+                        "description": "ConnectorFields resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConnectorFields"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Search fields for a connector, report or connected account",
+                "description": "Search fields for a connector, report or connected account",
+                "parameters": [
+                    {
+                        "name": "kind",
+                        "in": "query",
+                        "description": "metric or dimension",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Text in the ID, name or description",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "group",
+                        "in": "query",
+                        "description": "Field group",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "origin",
+                        "in": "query",
+                        "description": "native, calculated or dynamic",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Page size",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 25
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "description": "Continuation from the same search",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "source_id",
+                        "in": "query",
+                        "description": "Source ID paired with account_id",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "account_id",
+                        "in": "query",
+                        "description": "Active account ID on the source",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "options",
+                        "in": "query",
+                        "description": "Source settings such as options[report]. Append [] for multiple values",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "platform",
+                        "in": "path",
+                        "description": "ConnectorFields identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "x-catchr-cli": {
+                    "command": "connectors source fields"
+                }
+            }
+        },
+        "/connectors/{platform}/source/fields/{id}": {
+            "get": {
+                "operationId": "getConnectorField",
+                "tags": [
+                    "Connectors"
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Invalid parameters"
+                    },
+                    "401": {
+                        "description": "Missing or invalid company API key"
+                    },
+                    "502": {
+                        "description": "Unable to discover provider fields"
+                    },
+                    "404": {
+                        "description": "Connector, capability or resource unavailable"
+                    },
+                    "200": {
+                        "description": "ConnectorFieldDetail resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConnectorFieldDetail"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Describe one field for the selected context",
+                "description": "Describe one field for the selected context",
+                "parameters": [
+                    {
+                        "name": "source_id",
+                        "in": "query",
+                        "description": "Source ID paired with account_id",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "account_id",
+                        "in": "query",
+                        "description": "Active account ID on the source",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "options",
+                        "in": "query",
+                        "description": "Source settings such as options[report]. Append [] for multiple values",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "platform",
+                        "in": "path",
+                        "description": "ConnectorFieldDetail identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ConnectorFieldDetail identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "x-catchr-cli": {
+                    "command": "connectors source field"
+                }
+            }
+        },
         "/me": {
             "get": {
                 "operationId": "getIdentity",
@@ -103,6 +627,411 @@
     },
     "components": {
         "schemas": {
+            "ActionCapability": {
+                "type": "object",
+                "required": [
+                    "authentication",
+                    "operations"
+                ],
+                "properties": {
+                    "authentication": {
+                        "type": "string"
+                    },
+                    "operations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ActionDefinition"
+                        }
+                    }
+                }
+            },
+            "ActionDefinition": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "description",
+                    "parameters"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "parameters": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ConnectorOption"
+                        }
+                    }
+                }
+            },
+            "Connector": {
+                "type": "object",
+                "required": [
+                    "platform",
+                    "name",
+                    "description",
+                    "logo_url",
+                    "category",
+                    "capabilities"
+                ],
+                "properties": {
+                    "platform": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "logo_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "capabilities": {
+                        "$ref": "#/components/schemas/ConnectorCapabilities"
+                    }
+                }
+            },
+            "ConnectorAction": {
+                "type": "object",
+                "required": [
+                    "platform",
+                    "operation"
+                ],
+                "properties": {
+                    "platform": {
+                        "type": "string"
+                    },
+                    "operation": {
+                        "$ref": "#/components/schemas/ActionDefinition"
+                    }
+                }
+            },
+            "ConnectorActions": {
+                "type": "object",
+                "required": [
+                    "platform",
+                    "operations"
+                ],
+                "properties": {
+                    "platform": {
+                        "type": "string"
+                    },
+                    "operations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ActionDefinition"
+                        }
+                    }
+                }
+            },
+            "ConnectorCapabilities": {
+                "type": "object",
+                "required": [
+                    "source",
+                    "destination",
+                    "actions"
+                ],
+                "properties": {
+                    "source": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/SourceCapability"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "destination": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/DestinationCapability"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "actions": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ActionCapability"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                }
+            },
+            "ConnectorDestination": {
+                "type": "object",
+                "required": [
+                    "platform",
+                    "destination"
+                ],
+                "properties": {
+                    "platform": {
+                        "type": "string"
+                    },
+                    "destination": {
+                        "$ref": "#/components/schemas/DestinationCapability"
+                    }
+                }
+            },
+            "ConnectorField": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "description",
+                    "kind",
+                    "type",
+                    "group",
+                    "unit",
+                    "origin"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "group": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "unit": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "origin": {
+                        "type": "string"
+                    }
+                }
+            },
+            "ConnectorFieldDetail": {
+                "type": "object",
+                "required": [
+                    "platform",
+                    "field"
+                ],
+                "properties": {
+                    "platform": {
+                        "type": "string"
+                    },
+                    "field": {
+                        "$ref": "#/components/schemas/ConnectorField"
+                    }
+                }
+            },
+            "ConnectorFields": {
+                "type": "object",
+                "required": [
+                    "platform",
+                    "fields",
+                    "pagination",
+                    "options"
+                ],
+                "properties": {
+                    "platform": {
+                        "type": "string"
+                    },
+                    "fields": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ConnectorField"
+                        }
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/FieldPagination"
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ConnectorOption"
+                        }
+                    }
+                }
+            },
+            "ConnectorList": {
+                "type": "object",
+                "required": [
+                    "connectors"
+                ],
+                "properties": {
+                    "connectors": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ConnectorSummary"
+                        }
+                    }
+                }
+            },
+            "ConnectorOption": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "description",
+                    "type",
+                    "required",
+                    "default",
+                    "multiple",
+                    "values"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "string",
+                            "integer",
+                            "number",
+                            "boolean"
+                        ],
+                        "description": "Scalar type of each option value"
+                    },
+                    "required": {
+                        "type": "boolean"
+                    },
+                    "default": {
+                        "description": "The JSON default value, or null when unset"
+                    },
+                    "multiple": {
+                        "description": "True when the option accepts a list of values",
+                        "type": "boolean"
+                    },
+                    "values": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "$ref": "#/components/schemas/OptionChoice"
+                        }
+                    }
+                }
+            },
+            "ConnectorSummary": {
+                "type": "object",
+                "required": [
+                    "platform",
+                    "name",
+                    "description",
+                    "logo_url",
+                    "category",
+                    "capabilities"
+                ],
+                "properties": {
+                    "platform": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "logo_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "capabilities": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "DestinationCapability": {
+                "type": "object",
+                "required": [
+                    "authentication",
+                    "options"
+                ],
+                "properties": {
+                    "authentication": {
+                        "type": "string"
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ConnectorOption"
+                        }
+                    }
+                }
+            },
+            "FieldPagination": {
+                "type": "object",
+                "required": [
+                    "total",
+                    "limit",
+                    "next_cursor"
+                ],
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "next_cursor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
             "Me": {
                 "type": "object",
                 "required": [
@@ -111,6 +1040,32 @@
                 "properties": {
                     "organization": {
                         "$ref": "#/components/schemas/Organization"
+                    }
+                }
+            },
+            "OptionChoice": {
+                "type": "object",
+                "required": [
+                    "value",
+                    "label",
+                    "exclusive"
+                ],
+                "properties": {
+                    "value": {
+                        "oneOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "integer"
+                            }
+                        ]
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "exclusive": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -126,6 +1081,32 @@
                     },
                     "name": {
                         "type": "string"
+                    }
+                }
+            },
+            "SourceCapability": {
+                "type": "object",
+                "required": [
+                    "authentication",
+                    "supports_unified",
+                    "supports_dynamic_fields",
+                    "options"
+                ],
+                "properties": {
+                    "authentication": {
+                        "type": "string"
+                    },
+                    "supports_unified": {
+                        "type": "boolean"
+                    },
+                    "supports_dynamic_fields": {
+                        "type": "boolean"
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ConnectorOption"
+                        }
                     }
                 }
             },
