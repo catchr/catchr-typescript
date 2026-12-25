@@ -18,6 +18,9 @@ USAGE = json.loads((ROOT / 'usage.json').read_text())
 RESPONSES = {'/v1/me': EXPECTED, '/v1/usage': USAGE}
 
 
+INVENTORY = json.loads((ROOT / 'inventory.json').read_text())
+RESPONSES.update({'/v1' + path: body for path, body in INVENTORY.items()})
+
 FB = {'platform': 'facebook-ads', 'name': 'Facebook Ads', 'category': 'ads',
       'description': 'Campaign performance', 'logo_url': None, 'capabilities': ['source']}
 OPTION = {'id': 'attribution_window', 'name': 'Attribution', 'type': 'string', 'multiple': True,
@@ -60,7 +63,11 @@ class Fixture(BaseHTTPRequestHandler):
         if route not in RESPONSES:
             self.send_error(404)
             return
-        expected = {SOURCE: CONTEXT, SOURCE+'/clicks': CONTEXT,
+        expected = {'/v1/accounts': {'platform': ['facebook-ads'], 'scope': ['available']},
+                    '/v1/sources': {'include': ['accounts']}, '/v1/sources/1': {'include': ['accounts']},
+                    '/v1/sources/1/accounts': {'scope': ['inactive']},
+                    '/v1/destinations': {'platform': ['big-query']},
+                    SOURCE: CONTEXT, SOURCE+'/clicks': CONTEXT,
                     BASE: {'category': ['ads'], 'capability': ['source']},
                     BASE+'/ahrefs/source/fields': {'options[result_limit]': ['100']},
                     REPORT: {'kind': ['metric'], 'limit': ['2'], 'options[report]': ['SPONSORED_PRODUCTS']},
@@ -175,6 +182,13 @@ def test(command, url, *, fixture=False):
                 if limit['type'] != 'integer' or limit['default'] != 1000 or [c['value'] for c in limit['values']] != [100, 1000]:
                     raise RuntimeError('Invalid integer metadata')
         valid = {
+            'listAccounts': lambda d: [a['active'] for a in d['accounts']] == [True, False] and d['pagination']['total'] == 2,
+            'getAccount': lambda d: d['id'] == 'act_111' and d['sources'] == [{'id': '1', 'active': True}],
+            'listSources': lambda d: d['sources'][0]['accounts_count'] == {'available': 2, 'active': 1},
+            'getSource': lambda d: [a['id'] for a in d['accounts']] == ['act_111'],
+            'listSourceAccounts': lambda d: d['accounts'][0]['sources'] == [{'id': '1', 'active': False}],
+            'listDestinations': lambda d: d['destinations'][0]['platform'] == 'big-query',
+            'getDestination': lambda d: d['settings'] == {'project_id': 'example', 'dataset_id': 'ads'},
             'listConnectors': lambda d: all(c['category'] == 'ads' for c in d['connectors']) and any(c['platform'] == 'facebook-ads' for c in d['connectors']),
             'getConnector': lambda d: d['capabilities']['source']['authentication'] == 'oauth2' and len(d['capabilities']['source']['options']) > 0,
             'sourceFields': lambda d: d['fields'][0]['id'] == 'clicks',
@@ -186,6 +200,11 @@ def test(command, url, *, fixture=False):
             'getConnectorDestination': lambda d: d['destination']['authentication'] == 'service_account',
             'listConnectorActions': lambda d: d['operations'] == [],
         }
+        if cli and args[0] in ('sources', 'accounts', 'destinations'):
+            human = call([command[0], *args])
+            quiet = call([command[0], *args, '--quiet'])
+            if human.returncode or not human.stdout or quiet.returncode or quiet.stdout:
+                raise RuntimeError('Invalid CLI display for ' + name)
         if not valid[name](payload):
             raise RuntimeError('Unexpected response for ' + name)
     print('PASS', ROOT.name, url, flush=True)

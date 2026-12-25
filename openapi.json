@@ -12,6 +12,174 @@
         }
     ],
     "paths": {
+        "/accounts": {
+            "get": {
+                "operationId": "listAccounts",
+                "tags": [
+                    "Accounts"
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Invalid parameters or cursor"
+                    },
+                    "401": {
+                        "description": "Missing or invalid company API key"
+                    },
+                    "502": {
+                        "description": "Account discovery failed"
+                    },
+                    "200": {
+                        "description": "AccountList resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountList"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "List accounts across sources grouped by platform and account ID",
+                "description": "List accounts across sources grouped by platform and account ID",
+                "parameters": [
+                    {
+                        "name": "platform",
+                        "in": "query",
+                        "description": "Exact connector ID",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "scope",
+                        "in": "query",
+                        "description": "active by default, available for all discovered accounts, inactive for those with no active source in this scope",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "active",
+                                "available",
+                                "inactive"
+                            ],
+                            "default": "active"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Text in the account ID or name",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Page size from 1 to 100",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 50
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "description": "Next cursor from the same list and filters",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ],
+                "x-catchr-cli": {
+                    "command": "accounts list"
+                }
+            }
+        },
+        "/accounts/{platform}/{id}": {
+            "get": {
+                "operationId": "getAccount",
+                "tags": [
+                    "Accounts"
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Invalid parameters or cursor"
+                    },
+                    "401": {
+                        "description": "Missing or invalid company API key"
+                    },
+                    "404": {
+                        "description": "Resource unavailable"
+                    },
+                    "502": {
+                        "description": "Account discovery failed"
+                    },
+                    "200": {
+                        "description": "Account resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Account"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Get one account and its source activations",
+                "description": "Get one account and its source activations",
+                "parameters": [
+                    {
+                        "name": "platform",
+                        "in": "path",
+                        "description": "Account identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Account identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "x-catchr-cli": {
+                    "command": "accounts get"
+                }
+            }
+        },
         "/connectors": {
             "get": {
                 "operationId": "listConnectors",
@@ -536,6 +704,126 @@
                 }
             }
         },
+        "/destinations": {
+            "get": {
+                "operationId": "listDestinations",
+                "tags": [
+                    "Destinations"
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Invalid parameters or cursor"
+                    },
+                    "401": {
+                        "description": "Missing or invalid company API key"
+                    },
+                    "200": {
+                        "description": "DestinationList resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DestinationList"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "List configured export destinations",
+                "description": "List configured export destinations",
+                "parameters": [
+                    {
+                        "name": "platform",
+                        "in": "query",
+                        "description": "Exact connector ID",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Page size from 1 to 100",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 50
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "description": "Next cursor from the same list and filters",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ],
+                "x-catchr-cli": {
+                    "command": "destinations list"
+                }
+            }
+        },
+        "/destinations/{id}": {
+            "get": {
+                "operationId": "getDestination",
+                "tags": [
+                    "Destinations"
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Invalid parameters or cursor"
+                    },
+                    "401": {
+                        "description": "Missing or invalid company API key"
+                    },
+                    "404": {
+                        "description": "Resource unavailable"
+                    },
+                    "200": {
+                        "description": "Destination resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Destination"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Inspect a destination and its public settings",
+                "description": "Inspect a destination and its public settings",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Destination identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "x-catchr-cli": {
+                    "command": "destinations get"
+                }
+            }
+        },
         "/me": {
             "get": {
                 "operationId": "getIdentity",
@@ -623,10 +911,381 @@
                     "command": "usage"
                 }
             }
+        },
+        "/sources": {
+            "get": {
+                "operationId": "listSources",
+                "tags": [
+                    "Sources"
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Invalid parameters or cursor"
+                    },
+                    "401": {
+                        "description": "Missing or invalid company API key"
+                    },
+                    "200": {
+                        "description": "SourceList resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SourceList"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "List configured sources and account counts",
+                "description": "List configured sources and account counts",
+                "parameters": [
+                    {
+                        "name": "platform",
+                        "in": "query",
+                        "description": "Exact connector ID",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Connection status",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "active",
+                                "expired",
+                                "error",
+                                "pending"
+                            ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "include",
+                        "in": "query",
+                        "description": "Use accounts to include activated accounts on each source",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "accounts"
+                            ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Page size from 1 to 100",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 50
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "description": "Next cursor from the same list and filters",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ],
+                "x-catchr-cli": {
+                    "command": "sources list"
+                }
+            }
+        },
+        "/sources/{id}": {
+            "get": {
+                "operationId": "getSource",
+                "tags": [
+                    "Sources"
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Invalid parameters or cursor"
+                    },
+                    "401": {
+                        "description": "Missing or invalid company API key"
+                    },
+                    "404": {
+                        "description": "Resource unavailable"
+                    },
+                    "200": {
+                        "description": "Source resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Source"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Inspect a configured source",
+                "description": "Inspect a configured source",
+                "parameters": [
+                    {
+                        "name": "include",
+                        "in": "query",
+                        "description": "Use accounts to include activated accounts on each source",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "accounts"
+                            ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Source identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "x-catchr-cli": {
+                    "command": "sources get"
+                }
+            }
+        },
+        "/sources/{id}/accounts": {
+            "get": {
+                "operationId": "listSourceAccounts",
+                "tags": [
+                    "Sources"
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Invalid parameters or cursor"
+                    },
+                    "401": {
+                        "description": "Missing or invalid company API key"
+                    },
+                    "404": {
+                        "description": "Resource unavailable"
+                    },
+                    "502": {
+                        "description": "Account discovery failed"
+                    },
+                    "200": {
+                        "description": "AccountList resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountList"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "List accounts with activation relative to one source",
+                "description": "List accounts with activation relative to one source",
+                "parameters": [
+                    {
+                        "name": "scope",
+                        "in": "query",
+                        "description": "active by default, available for all discovered accounts, inactive for those with no active source in this scope",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "active",
+                                "available",
+                                "inactive"
+                            ],
+                            "default": "active"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Text in the account ID or name",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Page size from 1 to 100",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 50
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "description": "Next cursor from the same list and filters",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "AccountList identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "x-catchr-cli": {
+                    "command": "sources accounts"
+                }
+            }
         }
     },
     "components": {
         "schemas": {
+            "Account": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "platform",
+                    "name",
+                    "active",
+                    "currency",
+                    "timezone",
+                    "sources"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "platform": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "active": {
+                        "type": "boolean"
+                    },
+                    "currency": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "timezone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "sources": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AccountSource"
+                        }
+                    }
+                }
+            },
+            "AccountCounts": {
+                "type": "object",
+                "required": [
+                    "available",
+                    "active"
+                ],
+                "properties": {
+                    "available": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "active": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "AccountList": {
+                "type": "object",
+                "required": [
+                    "accounts",
+                    "pagination"
+                ],
+                "properties": {
+                    "accounts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Account"
+                        }
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/FieldPagination"
+                    }
+                }
+            },
+            "AccountSource": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "active"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "active": {
+                        "type": "boolean"
+                    }
+                }
+            },
             "ActionCapability": {
                 "type": "object",
                 "required": [
@@ -992,6 +1651,36 @@
                     }
                 }
             },
+            "Destination": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "platform",
+                    "name",
+                    "managed_by_catchr",
+                    "settings"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "platform": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "managed_by_catchr": {
+                        "type": "boolean"
+                    },
+                    "settings": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
             "DestinationCapability": {
                 "type": "object",
                 "required": [
@@ -1007,6 +1696,24 @@
                         "items": {
                             "$ref": "#/components/schemas/ConnectorOption"
                         }
+                    }
+                }
+            },
+            "DestinationList": {
+                "type": "object",
+                "required": [
+                    "destinations",
+                    "pagination"
+                ],
+                "properties": {
+                    "destinations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Destination"
+                        }
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/FieldPagination"
                     }
                 }
             },
@@ -1084,6 +1791,55 @@
                     }
                 }
             },
+            "Source": {
+                "type": "object",
+                "properties": {
+                    "accounts": {
+                        "readOnly": true,
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Account"
+                        }
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "platform": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "authentication": {
+                        "type": "string"
+                    },
+                    "accounts_count": {
+                        "$ref": "#/components/schemas/AccountCounts"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "last_synced_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "platform",
+                    "name",
+                    "status",
+                    "authentication",
+                    "accounts_count",
+                    "created_at",
+                    "last_synced_at"
+                ]
+            },
             "SourceCapability": {
                 "type": "object",
                 "required": [
@@ -1107,6 +1863,24 @@
                         "items": {
                             "$ref": "#/components/schemas/ConnectorOption"
                         }
+                    }
+                }
+            },
+            "SourceList": {
+                "type": "object",
+                "required": [
+                    "sources",
+                    "pagination"
+                ],
+                "properties": {
+                    "sources": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Source"
+                        }
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/FieldPagination"
                     }
                 }
             },

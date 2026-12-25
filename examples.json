@@ -1,4 +1,18 @@
 {
+  "listAccounts": [
+    "accounts",
+    "list",
+    "--scope",
+    "available",
+    "--platform",
+    "facebook-ads"
+  ],
+  "getAccount": [
+    "accounts",
+    "get",
+    "facebook-ads",
+    "act_111"
+  ],
   "listConnectors": [
     "connectors",
     "list",
@@ -48,6 +62,37 @@
     "field",
     "shopify",
     "customer/city"
+  ],
+  "listDestinations": [
+    "destinations",
+    "list",
+    "--platform",
+    "big-query"
+  ],
+  "getDestination": [
+    "destinations",
+    "get",
+    "1"
+  ],
+  "listSources": [
+    "sources",
+    "list",
+    "--include",
+    "accounts"
+  ],
+  "getSource": [
+    "sources",
+    "get",
+    "1",
+    "--include",
+    "accounts"
+  ],
+  "listSourceAccounts": [
+    "sources",
+    "accounts",
+    "1",
+    "--scope",
+    "inactive"
   ],
   "sourceFields": [
     "connectors",

@@ -14,6 +14,14 @@ export class Catchr {
     });
   }
 
+  listAccounts(params: api.ListAccountsRequest = {}): Promise<api.AccountList> {
+    return new api.AccountsApi(this.config).listAccounts(params);
+  }
+
+  getAccount(params: api.GetAccountRequest): Promise<api.Account> {
+    return new api.AccountsApi(this.config).getAccount(params);
+  }
+
   listConnectors(params: api.ListConnectorsRequest = {}): Promise<api.ConnectorList> {
     return new api.ConnectorsApi(this.config).listConnectors(params);
   }
@@ -42,11 +50,31 @@ export class Catchr {
     return new api.ConnectorsApi(this.config).getConnectorField(params);
   }
 
+  listDestinations(params: api.ListDestinationsRequest = {}): Promise<api.DestinationList> {
+    return new api.DestinationsApi(this.config).listDestinations(params);
+  }
+
+  getDestination(params: api.GetDestinationRequest): Promise<api.Destination> {
+    return new api.DestinationsApi(this.config).getDestination(params);
+  }
+
   me(): Promise<api.Me> {
     return new api.OrganizationApi(this.config).getIdentity();
   }
 
   usage(): Promise<api.Usage> {
     return new api.OrganizationApi(this.config).getUsage();
+  }
+
+  listSources(params: api.ListSourcesRequest = {}): Promise<api.SourceList> {
+    return new api.SourcesApi(this.config).listSources(params);
+  }
+
+  getSource(params: api.GetSourceRequest): Promise<api.Source> {
+    return new api.SourcesApi(this.config).getSource(params);
+  }
+
+  listSourceAccounts(params: api.ListSourceAccountsRequest): Promise<api.AccountList> {
+    return new api.SourcesApi(this.config).listSourceAccounts(params);
   }
 }

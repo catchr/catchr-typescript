@@ -2,12 +2,32 @@
 
 Private preview of the Catchr public API. Build from this checkout with `npm ci && npm run build`.
 
-## Discover connectors and check organization usage
+## Discover connectors, inspect inventory and check organization usage
 
 Supply `CATCHR_API_KEY` through your environment or secret manager. Keep the key
 out of source control and browser code. Use a server with Catchr public API v1
 enabled. Run each example separately. The lookup for an unknown action
 demonstrates HTTP 404.
+
+### GET /v1/accounts – List accounts across sources grouped by platform and account ID
+
+~~~typescript
+import { Catchr } from "@catchr/sdk";
+
+const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
+const result = await client.listAccounts({"scope": "available", "platform": "facebook-ads"});
+console.log(result);
+~~~
+
+### GET /v1/accounts/{platform}/{id} – Get one account and its source activations
+
+~~~typescript
+import { Catchr } from "@catchr/sdk";
+
+const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
+const result = await client.getAccount({"platform": "facebook-ads", "id": "act_111"});
+console.log(result);
+~~~
 
 ### GET /v1/connectors – List available connectors
 
@@ -79,6 +99,26 @@ const result = await client.getConnectorField({"platform": "shopify", "id": "cus
 console.log(result);
 ~~~
 
+### GET /v1/destinations – List configured export destinations
+
+~~~typescript
+import { Catchr } from "@catchr/sdk";
+
+const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
+const result = await client.listDestinations({"platform": "big-query"});
+console.log(result);
+~~~
+
+### GET /v1/destinations/{id} – Inspect a destination and its public settings
+
+~~~typescript
+import { Catchr } from "@catchr/sdk";
+
+const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
+const result = await client.getDestination({"id": "1"});
+console.log(result);
+~~~
+
 ### GET /v1/me – Identify the organization associated with the API key
 
 ~~~typescript
@@ -96,6 +136,36 @@ import { Catchr } from "@catchr/sdk";
 
 const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
 const result = await client.usage();
+console.log(result);
+~~~
+
+### GET /v1/sources – List configured sources and account counts
+
+~~~typescript
+import { Catchr } from "@catchr/sdk";
+
+const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
+const result = await client.listSources({"include": "accounts"});
+console.log(result);
+~~~
+
+### GET /v1/sources/{id} – Inspect a configured source
+
+~~~typescript
+import { Catchr } from "@catchr/sdk";
+
+const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
+const result = await client.getSource({"id": "1", "include": "accounts"});
+console.log(result);
+~~~
+
+### GET /v1/sources/{id}/accounts – List accounts with activation relative to one source
+
+~~~typescript
+import { Catchr } from "@catchr/sdk";
+
+const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
+const result = await client.listSourceAccounts({"id": "1", "scope": "inactive"});
 console.log(result);
 ~~~
 
@@ -120,4 +190,4 @@ No real credentials are required.
 
 Generated from Catchr public OpenAPI 1.0.0 by Atome.
 Submit changes to the generation templates there. The bundled contract SHA-256 is
-`3a0e5a5f946de23e78aa6e54f07ef5bce6347b277067693ff1c81f8df2c2d782`.
+`189fd98658d565f3f4cfa8d8a9720746c88b587878c83d56e06d7c0a3a51c434`.
