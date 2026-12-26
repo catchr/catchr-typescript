@@ -16,12 +16,18 @@
 import * as runtime from '../runtime';
 import type {
   AccountList,
+  ListAccounts400Response,
+  ListAccounts401Response,
   Source,
   SourceList,
 } from '../models/index';
 import {
     AccountListFromJSON,
     AccountListToJSON,
+    ListAccounts400ResponseFromJSON,
+    ListAccounts400ResponseToJSON,
+    ListAccounts401ResponseFromJSON,
+    ListAccounts401ResponseToJSON,
     SourceFromJSON,
     SourceToJSON,
     SourceListFromJSON,

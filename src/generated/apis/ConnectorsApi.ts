@@ -22,6 +22,8 @@ import type {
   ConnectorFieldDetail,
   ConnectorFields,
   ConnectorList,
+  ListAccounts400Response,
+  ListAccounts401Response,
 } from '../models/index';
 import {
     ConnectorFromJSON,
@@ -38,6 +40,10 @@ import {
     ConnectorFieldsToJSON,
     ConnectorListFromJSON,
     ConnectorListToJSON,
+    ListAccounts400ResponseFromJSON,
+    ListAccounts400ResponseToJSON,
+    ListAccounts401ResponseFromJSON,
+    ListAccounts401ResponseToJSON,
 } from '../models/index';
 
 export interface GetConnectorRequest {

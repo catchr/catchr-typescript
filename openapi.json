@@ -20,13 +20,85 @@
                 ],
                 "responses": {
                     "400": {
-                        "description": "Invalid parameters or cursor"
+                        "description": "Invalid parameters or cursor",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid parameters or cursor",
+                                    "status": 400,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "401": {
-                        "description": "Missing or invalid company API key"
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
+                                }
+                            }
+                        }
                     },
                     "502": {
-                        "description": "Account discovery failed"
+                        "description": "Account discovery failed",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Account discovery failed",
+                                    "status": 502,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "200": {
                         "description": "AccountList resource",
@@ -34,6 +106,43 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/AccountList"
+                                },
+                                "example": {
+                                    "accounts": [
+                                        {
+                                            "id": "act_111",
+                                            "platform": "facebook-ads",
+                                            "name": "Nike",
+                                            "active": true,
+                                            "currency": "EUR",
+                                            "timezone": "Europe/Paris",
+                                            "sources": [
+                                                {
+                                                    "id": "1",
+                                                    "active": true
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "id": "act_222",
+                                            "platform": "facebook-ads",
+                                            "name": "Adidas",
+                                            "active": false,
+                                            "currency": "EUR",
+                                            "timezone": "Europe/Paris",
+                                            "sources": [
+                                                {
+                                                    "id": "1",
+                                                    "active": false
+                                                }
+                                            ]
+                                        }
+                                    ],
+                                    "pagination": {
+                                        "total": 2,
+                                        "limit": 50,
+                                        "next_cursor": null
+                                    }
                                 }
                             }
                         }
@@ -125,16 +234,115 @@
                 ],
                 "responses": {
                     "400": {
-                        "description": "Invalid parameters or cursor"
+                        "description": "Invalid parameters or cursor",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid parameters or cursor",
+                                    "status": 400,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "401": {
-                        "description": "Missing or invalid company API key"
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Resource unavailable"
+                        "description": "Resource unavailable",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Resource unavailable",
+                                    "status": 404,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "502": {
-                        "description": "Account discovery failed"
+                        "description": "Account discovery failed",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Account discovery failed",
+                                    "status": 502,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "200": {
                         "description": "Account resource",
@@ -142,6 +350,20 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Account"
+                                },
+                                "example": {
+                                    "id": "act_111",
+                                    "platform": "facebook-ads",
+                                    "name": "Nike",
+                                    "active": true,
+                                    "currency": "EUR",
+                                    "timezone": "Europe/Paris",
+                                    "sources": [
+                                        {
+                                            "id": "1",
+                                            "active": true
+                                        }
+                                    ]
                                 }
                             }
                         }
@@ -188,10 +410,55 @@
                 ],
                 "responses": {
                     "400": {
-                        "description": "Invalid parameters"
+                        "description": "Invalid parameters",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid parameters",
+                                    "status": 400,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "401": {
-                        "description": "Missing or invalid company API key"
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
+                                }
+                            }
+                        }
                     },
                     "200": {
                         "description": "ConnectorList resource",
@@ -199,6 +466,20 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ConnectorList"
+                                },
+                                "example": {
+                                    "connectors": [
+                                        {
+                                            "platform": "facebook-ads",
+                                            "name": "Facebook Ads",
+                                            "category": "ads",
+                                            "description": "Campaign performance",
+                                            "logo_url": null,
+                                            "capabilities": [
+                                                "source"
+                                            ]
+                                        }
+                                    ]
                                 }
                             }
                         }
@@ -245,13 +526,85 @@
                 ],
                 "responses": {
                     "400": {
-                        "description": "Invalid parameters"
+                        "description": "Invalid parameters",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid parameters",
+                                    "status": 400,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "401": {
-                        "description": "Missing or invalid company API key"
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Connector, capability or resource unavailable"
+                        "description": "Connector, capability or resource unavailable",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Connector, capability or resource unavailable",
+                                    "status": 404,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "200": {
                         "description": "Connector resource",
@@ -259,6 +612,52 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Connector"
+                                },
+                                "example": {
+                                    "platform": "facebook-ads",
+                                    "name": "Facebook Ads",
+                                    "category": "ads",
+                                    "description": "Campaign performance",
+                                    "logo_url": null,
+                                    "capabilities": {
+                                        "source": {
+                                            "authentication": "oauth2",
+                                            "supports_unified": true,
+                                            "supports_dynamic_fields": true,
+                                            "options": [
+                                                {
+                                                    "id": "attribution_window",
+                                                    "name": "Attribution",
+                                                    "type": "string",
+                                                    "multiple": true,
+                                                    "default": [
+                                                        "1d_click"
+                                                    ],
+                                                    "required": false,
+                                                    "description": null,
+                                                    "values": [
+                                                        {
+                                                            "value": "1d_click",
+                                                            "label": "1 day click",
+                                                            "exclusive": false
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "id": "use_account_attribution_setting",
+                                                    "name": "Attribution",
+                                                    "type": "boolean",
+                                                    "multiple": false,
+                                                    "default": false,
+                                                    "required": false,
+                                                    "description": null,
+                                                    "values": null
+                                                }
+                                            ]
+                                        },
+                                        "destination": null,
+                                        "actions": null
+                                    }
                                 }
                             }
                         }
@@ -293,13 +692,85 @@
                 ],
                 "responses": {
                     "400": {
-                        "description": "Invalid parameters"
+                        "description": "Invalid parameters",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid parameters",
+                                    "status": 400,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "401": {
-                        "description": "Missing or invalid company API key"
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Connector, capability or resource unavailable"
+                        "description": "Connector, capability or resource unavailable",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Connector, capability or resource unavailable",
+                                    "status": 404,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "200": {
                         "description": "ConnectorActions resource",
@@ -307,6 +778,10 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ConnectorActions"
+                                },
+                                "example": {
+                                    "platform": "facebook-ads",
+                                    "operations": []
                                 }
                             }
                         }
@@ -341,13 +816,85 @@
                 ],
                 "responses": {
                     "400": {
-                        "description": "Invalid parameters"
+                        "description": "Invalid parameters",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid parameters",
+                                    "status": 400,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "401": {
-                        "description": "Missing or invalid company API key"
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Connector, capability or resource unavailable"
+                        "description": "Connector, capability or resource unavailable",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Connector, capability or resource unavailable",
+                                    "status": 404,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "200": {
                         "description": "ConnectorAction resource",
@@ -355,6 +902,15 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ConnectorAction"
+                                },
+                                "example": {
+                                    "platform": "example",
+                                    "operation": {
+                                        "id": "example",
+                                        "name": "Example action",
+                                        "description": "Illustrative action schema",
+                                        "parameters": []
+                                    }
                                 }
                             }
                         }
@@ -401,13 +957,85 @@
                 ],
                 "responses": {
                     "400": {
-                        "description": "Invalid parameters"
+                        "description": "Invalid parameters",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid parameters",
+                                    "status": 400,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "401": {
-                        "description": "Missing or invalid company API key"
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Connector, capability or resource unavailable"
+                        "description": "Connector, capability or resource unavailable",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Connector, capability or resource unavailable",
+                                    "status": 404,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "200": {
                         "description": "ConnectorDestination resource",
@@ -415,6 +1043,13 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ConnectorDestination"
+                                },
+                                "example": {
+                                    "platform": "big-query",
+                                    "destination": {
+                                        "authentication": "service_account",
+                                        "options": []
+                                    }
                                 }
                             }
                         }
@@ -449,16 +1084,115 @@
                 ],
                 "responses": {
                     "400": {
-                        "description": "Invalid parameters"
+                        "description": "Invalid parameters",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid parameters",
+                                    "status": 400,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "401": {
-                        "description": "Missing or invalid company API key"
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
+                                }
+                            }
+                        }
                     },
                     "502": {
-                        "description": "Unable to discover provider fields"
+                        "description": "Unable to discover provider fields",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Unable to discover provider fields",
+                                    "status": 502,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Connector, capability or resource unavailable"
+                        "description": "Connector, capability or resource unavailable",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Connector, capability or resource unavailable",
+                                    "status": 404,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "200": {
                         "description": "ConnectorFields resource",
@@ -466,6 +1200,38 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ConnectorFields"
+                                },
+                                "example": {
+                                    "platform": "amazon-ads",
+                                    "fields": [
+                                        {
+                                            "id": "clicks",
+                                            "name": "Clicks",
+                                            "description": null,
+                                            "kind": "metric",
+                                            "type": "number",
+                                            "group": null,
+                                            "unit": null,
+                                            "origin": "native"
+                                        }
+                                    ],
+                                    "options": [
+                                        {
+                                            "id": "report",
+                                            "name": "Attribution",
+                                            "type": "string",
+                                            "multiple": false,
+                                            "default": "SPONSORED_PRODUCTS",
+                                            "required": false,
+                                            "description": null,
+                                            "values": null
+                                        }
+                                    ],
+                                    "pagination": {
+                                        "limit": 2,
+                                        "total": 1,
+                                        "next_cursor": null
+                                    }
                                 }
                             }
                         }
@@ -612,16 +1378,115 @@
                 ],
                 "responses": {
                     "400": {
-                        "description": "Invalid parameters"
+                        "description": "Invalid parameters",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid parameters",
+                                    "status": 400,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "401": {
-                        "description": "Missing or invalid company API key"
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
+                                }
+                            }
+                        }
                     },
                     "502": {
-                        "description": "Unable to discover provider fields"
+                        "description": "Unable to discover provider fields",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Unable to discover provider fields",
+                                    "status": 502,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Connector, capability or resource unavailable"
+                        "description": "Connector, capability or resource unavailable",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Connector, capability or resource unavailable",
+                                    "status": 404,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "200": {
                         "description": "ConnectorFieldDetail resource",
@@ -629,6 +1494,19 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ConnectorFieldDetail"
+                                },
+                                "example": {
+                                    "platform": "shopify",
+                                    "field": {
+                                        "id": "customer/city",
+                                        "name": "Customer city",
+                                        "description": null,
+                                        "kind": "dimension",
+                                        "type": "text",
+                                        "group": null,
+                                        "unit": null,
+                                        "origin": "native"
+                                    }
                                 }
                             }
                         }
@@ -712,10 +1590,55 @@
                 ],
                 "responses": {
                     "400": {
-                        "description": "Invalid parameters or cursor"
+                        "description": "Invalid parameters or cursor",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid parameters or cursor",
+                                    "status": 400,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "401": {
-                        "description": "Missing or invalid company API key"
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
+                                }
+                            }
+                        }
                     },
                     "200": {
                         "description": "DestinationList resource",
@@ -723,6 +1646,25 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/DestinationList"
+                                },
+                                "example": {
+                                    "destinations": [
+                                        {
+                                            "id": "1",
+                                            "platform": "big-query",
+                                            "name": "Warehouse",
+                                            "managed_by_catchr": false,
+                                            "settings": {
+                                                "project_id": "example",
+                                                "dataset_id": "ads"
+                                            }
+                                        }
+                                    ],
+                                    "pagination": {
+                                        "total": 1,
+                                        "limit": 50,
+                                        "next_cursor": null
+                                    }
                                 }
                             }
                         }
@@ -784,13 +1726,85 @@
                 ],
                 "responses": {
                     "400": {
-                        "description": "Invalid parameters or cursor"
+                        "description": "Invalid parameters or cursor",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid parameters or cursor",
+                                    "status": 400,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "401": {
-                        "description": "Missing or invalid company API key"
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Resource unavailable"
+                        "description": "Resource unavailable",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Resource unavailable",
+                                    "status": 404,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "200": {
                         "description": "Destination resource",
@@ -798,6 +1812,16 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Destination"
+                                },
+                                "example": {
+                                    "id": "1",
+                                    "platform": "big-query",
+                                    "name": "Warehouse",
+                                    "managed_by_catchr": false,
+                                    "settings": {
+                                        "project_id": "example",
+                                        "dataset_id": "ads"
+                                    }
                                 }
                             }
                         }
@@ -845,6 +1869,9 @@
                                             "type": "string"
                                         }
                                     }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
                                 }
                             }
                         }
@@ -855,6 +1882,12 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Me"
+                                },
+                                "example": {
+                                    "organization": {
+                                        "id": "12345",
+                                        "name": "Acme Agency"
+                                    }
                                 }
                             }
                         }
@@ -889,6 +1922,9 @@
                                             "type": "string"
                                         }
                                     }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
                                 }
                             }
                         }
@@ -899,6 +1935,38 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Usage"
+                                },
+                                "example": {
+                                    "period_start": "2026-11-24T12:00:00+00:00",
+                                    "as_of": "2026-12-24T12:00:00+00:00",
+                                    "summary": {
+                                        "platforms": {
+                                            "used": 2,
+                                            "limit": null
+                                        },
+                                        "accounts": {
+                                            "used": 2,
+                                            "limit": 10
+                                        }
+                                    },
+                                    "platforms": [
+                                        "facebook-ads",
+                                        "google-ads"
+                                    ],
+                                    "accounts": [
+                                        {
+                                            "id": "123",
+                                            "name": "Search",
+                                            "platform": "google-ads",
+                                            "last_used_at": "2026-12-23T12:00:00+00:00"
+                                        },
+                                        {
+                                            "id": "123",
+                                            "name": "Social",
+                                            "platform": "facebook-ads",
+                                            "last_used_at": "2026-12-22T12:00:00+00:00"
+                                        }
+                                    ]
                                 }
                             }
                         }
@@ -923,6 +1991,12 @@
                         "description": "Requested rows",
                         "content": {
                             "application/json": {
+                                "example": [
+                                    {
+                                        "campaign_name": "Paris, France",
+                                        "clicks": 12
+                                    }
+                                ],
                                 "schema": {
                                     "type": "array",
                                     "items": {
@@ -932,6 +2006,7 @@
                                 }
                             },
                             "text/csv": {
+                                "example": "campaign_name,clicks\n\"Paris, France\",12\n",
                                 "schema": {
                                     "type": "string"
                                 }
@@ -940,22 +2015,175 @@
                         "links": {}
                     },
                     "400": {
-                        "description": "Invalid query"
+                        "description": "Invalid query",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid query",
+                                    "status": 400,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "401": {
-                        "description": "Missing or invalid company API key"
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
+                                }
+                            }
+                        }
                     },
                     "403": {
-                        "description": "Extraction unavailable for this company"
+                        "description": "Extraction unavailable for this company",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Extraction unavailable for this company",
+                                    "status": 403,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Source or account unavailable"
+                        "description": "Source or account unavailable",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Source or account unavailable",
+                                    "status": 404,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "422": {
-                        "description": "Invalid request body"
+                        "description": "Invalid request body",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid request body",
+                                    "status": 422,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "502": {
-                        "description": "Data provider failed"
+                        "description": "Data provider failed",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Data provider failed",
+                                    "status": 502,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     }
                 },
                 "summary": "Query one or more accounts as JSON or CSV",
@@ -1164,10 +2392,55 @@
                 ],
                 "responses": {
                     "400": {
-                        "description": "Invalid parameters or cursor"
+                        "description": "Invalid parameters or cursor",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid parameters or cursor",
+                                    "status": 400,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "401": {
-                        "description": "Missing or invalid company API key"
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
+                                }
+                            }
+                        }
                     },
                     "200": {
                         "description": "SourceList resource",
@@ -1175,6 +2448,44 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/SourceList"
+                                },
+                                "example": {
+                                    "sources": [
+                                        {
+                                            "id": "1",
+                                            "platform": "facebook-ads",
+                                            "name": "Paris",
+                                            "status": "active",
+                                            "authentication": "oauth2",
+                                            "accounts_count": {
+                                                "available": 2,
+                                                "active": 1
+                                            },
+                                            "created_at": "2026-10-12T10:00:00+00:00",
+                                            "last_synced_at": null,
+                                            "accounts": [
+                                                {
+                                                    "id": "act_111",
+                                                    "platform": "facebook-ads",
+                                                    "name": "Nike",
+                                                    "active": true,
+                                                    "currency": null,
+                                                    "timezone": null,
+                                                    "sources": [
+                                                        {
+                                                            "id": "1",
+                                                            "active": true
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ],
+                                    "pagination": {
+                                        "total": 1,
+                                        "limit": 50,
+                                        "next_cursor": null
+                                    }
                                 }
                             }
                         }
@@ -1269,13 +2580,85 @@
                 ],
                 "responses": {
                     "400": {
-                        "description": "Invalid parameters or cursor"
+                        "description": "Invalid parameters or cursor",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid parameters or cursor",
+                                    "status": 400,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "401": {
-                        "description": "Missing or invalid company API key"
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Resource unavailable"
+                        "description": "Resource unavailable",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Resource unavailable",
+                                    "status": 404,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "200": {
                         "description": "Source resource",
@@ -1283,6 +2666,35 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Source"
+                                },
+                                "example": {
+                                    "id": "1",
+                                    "platform": "facebook-ads",
+                                    "name": "Paris",
+                                    "status": "active",
+                                    "authentication": "oauth2",
+                                    "accounts_count": {
+                                        "available": 2,
+                                        "active": 1
+                                    },
+                                    "created_at": "2026-10-12T10:00:00+00:00",
+                                    "last_synced_at": null,
+                                    "accounts": [
+                                        {
+                                            "id": "act_111",
+                                            "platform": "facebook-ads",
+                                            "name": "Nike",
+                                            "active": true,
+                                            "currency": null,
+                                            "timezone": null,
+                                            "sources": [
+                                                {
+                                                    "id": "1",
+                                                    "active": true
+                                                }
+                                            ]
+                                        }
+                                    ]
                                 }
                             }
                         }
@@ -1332,16 +2744,115 @@
                 ],
                 "responses": {
                     "400": {
-                        "description": "Invalid parameters or cursor"
+                        "description": "Invalid parameters or cursor",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid parameters or cursor",
+                                    "status": 400,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "401": {
-                        "description": "Missing or invalid company API key"
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Resource unavailable"
+                        "description": "Resource unavailable",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Resource unavailable",
+                                    "status": 404,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "502": {
-                        "description": "Account discovery failed"
+                        "description": "Account discovery failed",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Account discovery failed",
+                                    "status": 502,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
                     },
                     "200": {
                         "description": "AccountList resource",
@@ -1349,6 +2860,29 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/AccountList"
+                                },
+                                "example": {
+                                    "accounts": [
+                                        {
+                                            "id": "act_222",
+                                            "platform": "facebook-ads",
+                                            "name": "Adidas",
+                                            "active": false,
+                                            "currency": "EUR",
+                                            "timezone": "Europe/Paris",
+                                            "sources": [
+                                                {
+                                                    "id": "1",
+                                                    "active": false
+                                                }
+                                            ]
+                                        }
+                                    ],
+                                    "pagination": {
+                                        "total": 1,
+                                        "limit": 50,
+                                        "next_cursor": null
+                                    }
                                 }
                             }
                         }

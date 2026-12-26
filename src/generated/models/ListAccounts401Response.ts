@@ -16,30 +16,30 @@ import { mapValues } from '../runtime';
 /**
  *
  * @export
- * @interface GetIdentity401Response
+ * @interface ListAccounts401Response
  */
-export interface GetIdentity401Response {
+export interface ListAccounts401Response {
     /**
      *
      * @type {string}
-     * @memberof GetIdentity401Response
+     * @memberof ListAccounts401Response
      */
     message: string;
 }
 
 /**
- * Check if a given object implements the GetIdentity401Response interface.
+ * Check if a given object implements the ListAccounts401Response interface.
  */
-export function instanceOfGetIdentity401Response(value: object): value is GetIdentity401Response {
+export function instanceOfListAccounts401Response(value: object): value is ListAccounts401Response {
     if (!('message' in value) || value['message'] === undefined) return false;
     return true;
 }
 
-export function GetIdentity401ResponseFromJSON(json: any): GetIdentity401Response {
-    return GetIdentity401ResponseFromJSONTyped(json, false);
+export function ListAccounts401ResponseFromJSON(json: any): ListAccounts401Response {
+    return ListAccounts401ResponseFromJSONTyped(json, false);
 }
 
-export function GetIdentity401ResponseFromJSONTyped(json: any, ignoreDiscriminator: boolean): GetIdentity401Response {
+export function ListAccounts401ResponseFromJSONTyped(json: any, ignoreDiscriminator: boolean): ListAccounts401Response {
     if (json == null) {
         return json;
     }
@@ -49,11 +49,11 @@ export function GetIdentity401ResponseFromJSONTyped(json: any, ignoreDiscriminat
     };
 }
 
-export function GetIdentity401ResponseToJSON(json: any): GetIdentity401Response {
-    return GetIdentity401ResponseToJSONTyped(json, false);
+export function ListAccounts401ResponseToJSON(json: any): ListAccounts401Response {
+    return ListAccounts401ResponseToJSONTyped(json, false);
 }
 
-export function GetIdentity401ResponseToJSONTyped(value?: GetIdentity401Response | null, ignoreDiscriminator: boolean = false): any {
+export function ListAccounts401ResponseToJSONTyped(value?: ListAccounts401Response | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }

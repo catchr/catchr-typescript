@@ -17,12 +17,18 @@ import * as runtime from '../runtime';
 import type {
   Account,
   AccountList,
+  ListAccounts400Response,
+  ListAccounts401Response,
 } from '../models/index';
 import {
     AccountFromJSON,
     AccountToJSON,
     AccountListFromJSON,
     AccountListToJSON,
+    ListAccounts400ResponseFromJSON,
+    ListAccounts400ResponseToJSON,
+    ListAccounts401ResponseFromJSON,
+    ListAccounts401ResponseToJSON,
 } from '../models/index';
 
 export interface GetAccountRequest {

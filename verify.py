@@ -80,6 +80,10 @@ class Fixture(BaseHTTPRequestHandler):
         self.wfile.write((QUERY_CSV if fmt == 'csv' else json.dumps(QUERY_ROWS)).encode())
 
     def do_GET(self):
+        # Match the gateway: a problem-only Accept header cannot serve a JSON list.
+        accepts = {part.split(';')[0].strip() for part in self.headers.get('Accept', '*/*').split(',')}
+        if not accepts.intersection({'*/*', 'application/*', 'application/json'}):
+            return self.send_error(406)
         path = urlsplit(self.path)
         route = unquote(path.path)
         if route not in RESPONSES:

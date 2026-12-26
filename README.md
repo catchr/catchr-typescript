@@ -200,4 +200,4 @@ No real credentials are required.
 
 Generated from Catchr public OpenAPI 1.0.0 by Atome.
 Submit changes to the generation templates there. The bundled contract SHA-256 is
-`0a8e0bb0e5edfaacc60b8b041e420fdc4ed4e544794ce0d5e5e7e0a3640b959d`.
+`70666aa7499c4f8496fd678da5dc11853b44102decf1cc765fd8abcd124e4efe`.

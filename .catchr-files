@@ -37,7 +37,8 @@ src/generated/models/Destination.ts
 src/generated/models/DestinationCapability.ts
 src/generated/models/DestinationList.ts
 src/generated/models/FieldPagination.ts
-src/generated/models/GetIdentity401Response.ts
+src/generated/models/ListAccounts400Response.ts
+src/generated/models/ListAccounts401Response.ts
 src/generated/models/Me.ts
 src/generated/models/OptionChoice.ts
 src/generated/models/OptionChoiceValue.ts

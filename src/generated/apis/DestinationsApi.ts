@@ -17,12 +17,18 @@ import * as runtime from '../runtime';
 import type {
   Destination,
   DestinationList,
+  ListAccounts400Response,
+  ListAccounts401Response,
 } from '../models/index';
 import {
     DestinationFromJSON,
     DestinationToJSON,
     DestinationListFromJSON,
     DestinationListToJSON,
+    ListAccounts400ResponseFromJSON,
+    ListAccounts400ResponseToJSON,
+    ListAccounts401ResponseFromJSON,
+    ListAccounts401ResponseToJSON,
 } from '../models/index';
 
 export interface GetDestinationRequest {

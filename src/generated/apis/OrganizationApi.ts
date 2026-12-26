@@ -15,13 +15,13 @@
 
 import * as runtime from '../runtime';
 import type {
-  GetIdentity401Response,
+  ListAccounts401Response,
   Me,
   Usage,
 } from '../models/index';
 import {
-    GetIdentity401ResponseFromJSON,
-    GetIdentity401ResponseToJSON,
+    ListAccounts401ResponseFromJSON,
+    ListAccounts401ResponseToJSON,
     MeFromJSON,
     MeToJSON,
     UsageFromJSON,
