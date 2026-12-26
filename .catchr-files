@@ -7,10 +7,12 @@ me.cjs
 openapi.json
 package-lock.json
 package.json
+query.json
 src/generated/apis/AccountsApi.ts
 src/generated/apis/ConnectorsApi.ts
 src/generated/apis/DestinationsApi.ts
 src/generated/apis/OrganizationApi.ts
+src/generated/apis/QueryApi.ts
 src/generated/apis/SourcesApi.ts
 src/generated/apis/index.ts
 src/generated/index.ts
@@ -40,6 +42,9 @@ src/generated/models/Me.ts
 src/generated/models/OptionChoice.ts
 src/generated/models/OptionChoiceValue.ts
 src/generated/models/Organization.ts
+src/generated/models/Query.ts
+src/generated/models/QueryAccount.ts
+src/generated/models/QueryFilter.ts
 src/generated/models/Source.ts
 src/generated/models/SourceCapability.ts
 src/generated/models/SourceList.ts

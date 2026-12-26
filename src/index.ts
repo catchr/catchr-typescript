@@ -14,6 +14,14 @@ export class Catchr {
     });
   }
 
+  query(body: api.Query & { format: 'csv' }): Promise<string>;
+  query(body: api.Query & { format?: 'json' }): Promise<Array<Record<string, unknown>>>;
+  query(body: api.Query): Promise<Array<Record<string, unknown>> | string>;
+  async query(body: api.Query): Promise<Array<Record<string, unknown>> | string> {
+    const response = await new api.QueryApi(this.config).runQueryRaw({ query: body });
+    return body.format === 'csv' ? response.raw.text() : response.value();
+  }
+
   listAccounts(params: api.ListAccountsRequest = {}): Promise<api.AccountList> {
     return new api.AccountsApi(this.config).listAccounts(params);
   }

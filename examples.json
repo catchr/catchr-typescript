@@ -74,6 +74,16 @@
     "get",
     "1"
   ],
+  "query_json": [
+    "query",
+    "--body",
+    "{\"platform\": \"facebook-ads\", \"accounts\": [{\"id\": \"act_111\", \"source_id\": \"1\"}], \"date\": \"LAST_7_DAYS\", \"fields\": [\"campaign_name\", \"clicks\"], \"filters\": [{\"field\": \"clicks\", \"type\": \"greater_than\", \"value\": 0}], \"format\": \"json\"}"
+  ],
+  "query_csv": [
+    "query",
+    "--body",
+    "{\"platform\": \"facebook-ads\", \"accounts\": [{\"id\": \"act_111\", \"source_id\": \"1\"}], \"date\": \"LAST_7_DAYS\", \"fields\": [\"campaign_name\", \"clicks\"], \"filters\": [{\"field\": \"clicks\", \"type\": \"greater_than\", \"value\": 0}], \"format\": \"csv\"}"
+  ],
   "listSources": [
     "sources",
     "list",

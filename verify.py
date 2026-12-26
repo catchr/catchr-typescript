@@ -56,7 +56,29 @@ RESPONSES.update({
 })
 
 
+QUERY = json.loads((ROOT / 'query.json').read_text())
+QUERY_ROWS = [{'campaign_name': 'Paris, France', 'clicks': 12}]
+QUERY_CSV = 'campaign_name,clicks\n"Paris, France",12\n'
+
+
 class Fixture(BaseHTTPRequestHandler):
+    def do_POST(self):
+        if self.path != '/v1/query' or self.headers.get_content_type() != 'application/json':
+            return self.send_error(400)
+        body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        if self.headers.get('Authorization') != 'Bearer ' + KEY:
+            return self.send_error(401)
+        fmt = body.get('format')
+        for name, default in [('offset_time', 1), ('include_current_date', False)]:
+            if name in body and body[name] == default:
+                del body[name]
+        if fmt not in ('json', 'csv') or body != {**QUERY, 'format': fmt}:
+            return self.send_error(400)
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/csv; charset=UTF-8' if fmt == 'csv' else 'application/json')
+        self.end_headers()
+        self.wfile.write((QUERY_CSV if fmt == 'csv' else json.dumps(QUERY_ROWS)).encode())
+
     def do_GET(self):
         path = urlsplit(self.path)
         route = unquote(path.path)
@@ -170,6 +192,19 @@ def test(command, url, *, fixture=False):
         if result.returncode:
             raise RuntimeError(name + ' ' + result.stderr)
         payload = json.loads(result.stdout)
+        if name in ('query_json', 'query_csv'):
+            expected = QUERY_CSV if name == 'query_csv' else QUERY_ROWS
+            if payload != expected:
+                raise RuntimeError(f'{name} returned unexpected data')
+            denied = call([command[0], *args] if cli else [*command, name], 'invalid-test-key')
+            if not denied.returncode or '401' not in denied.stderr or denied.stdout:
+                raise RuntimeError(f'{name} expected HTTP 401')
+            if cli:
+                raw = call([command[0], *args])
+                quiet = call([command[0], *args, '--quiet'])
+                if raw.returncode or quiet.returncode or quiet.stdout or (raw.stdout if name == 'query_csv' else json.loads(raw.stdout)) != expected:
+                    raise RuntimeError(f'{name} invalid CLI output')
+            continue
         if name in ('fieldOptions', 'integerOption'):
             options = {o['id']: o for o in payload['options']}
             if name == 'fieldOptions':

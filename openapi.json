@@ -912,6 +912,250 @@
                 }
             }
         },
+        "/query": {
+            "post": {
+                "operationId": "runQuery",
+                "tags": [
+                    "Query"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Requested rows",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "additionalProperties": true
+                                    }
+                                }
+                            },
+                            "text/csv": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid query"
+                    },
+                    "401": {
+                        "description": "Missing or invalid company API key"
+                    },
+                    "403": {
+                        "description": "Extraction unavailable for this company"
+                    },
+                    "404": {
+                        "description": "Source or account unavailable"
+                    },
+                    "422": {
+                        "description": "Invalid request body"
+                    },
+                    "502": {
+                        "description": "Data provider failed"
+                    }
+                },
+                "summary": "Query one or more accounts as JSON or CSV",
+                "description": "Run a synchronous report on **one platform**. Select a request example below and replace the sample IDs with your own.\n\n1. Choose a source platform from `GET /connectors`.\n2. Find an account with `GET /accounts?scope=active`. Pass its `id` and a matching `sources[].id` as `source_id`. Both are strings.\n3. Use `GET /connectors/{platform}/source/fields` to discover field IDs and options. Provide `source_id` and `account_id` together for account-specific fields.\n\n**Columns.** Provide a nonempty `fields` list, or supply `dimensions`, `metrics` or both. Do not mix the two modes. Dimensions define the grouping. List dynamic metrics explicitly. Filters are combined with AND before aggregation and can refer to fields outside the output.\n\n**Dates.** Use a preset or send `start_date` for `CUSTOM` (the default). Dates are inclusive and use `YYYY-MM-DD`. The end defaults to today. For `SINCE`, send `since` or `start_date`. For `LAST_X_DAY`, `LAST_X_WEEK`, `LAST_X_MONTH` and `LAST_X_YEAR`, `offset_time` defaults to 1. Including today extends supported historical ranges without shifting their start.\n\n**Results.** Accounts are queried independently. Include an account identifier to distinguish their rows. A failed account fails the request. The default is a JSON array, without pagination. Use `format: \"csv\"` for UTF-8 CSV. Columns follow `fields` or dimensions followed by metrics. Missing values appear as null in JSON and empty CSV cells.\n\n### Date ranges\n\n| Preset | Range |\n| --- | --- |\n| `TODAY` | Today only. |\n| `YESTERDAY` | Yesterday only. |\n| `LAST_7_DAYS` | Previous 7 days through yesterday by default. |\n| `LAST_14_DAYS` | Previous 14 days through yesterday by default. |\n| `LAST_28_DAYS` | Previous 28 days through yesterday by default. |\n| `LAST_90_DAYS` | Previous 90 days through yesterday by default. |\n| `THIS_WEEK_START_SUNDAY` | Sunday of the current week through today. |\n| `LAST_WEEK_START_SUNDAY` | Previous Sunday to Saturday week. |\n| `THIS_WEEK_START_MONDAY` | Monday of the current week through today. |\n| `LAST_WEEK_START_MONDAY` | Previous Monday to Sunday week. |\n| `THIS_MONTH` | First day of this month through today. |\n| `LAST_MONTH` | Previous calendar month by default. |\n| `LAST_X_MONTH` | Previous X complete calendar months by default. |\n| `LAST_X_WEEK` | Previous X rolling weeks through yesterday by default. |\n| `LAST_X_DAY` | Previous X days through yesterday by default. |\n| `LAST_X_YEAR` | Previous X complete calendar years by default. |\n| `THIS_QUARTER` | First day of this quarter through today. |\n| `LAST_QUARTER` | Previous calendar quarter. |\n| `THIS_YEAR` | January 1 of this year through today. |\n| `LAST_YEAR` | Previous calendar year by default. |\n| `LAST_365_DAYS` | Previous 365 days through yesterday by default. |\n| `CUSTOM` | From start_date through end_date, or today if omitted. |\n| `SINCE` | From since or start_date through today. |\n\nFor example, on January 8, `LAST_7_DAYS` covers January 1\u20137. With `include_current_date: true` it covers January 1\u20138. The flag extends the fixed day windows, LAST_X periods, LAST_MONTH and LAST_YEAR.\n\n### Filter operators\n\n| Operator | Match |\n| --- | --- |\n| `equals` | Equal to the supplied value. |\n| `not_equals` | Different from the supplied value. |\n| `contains` | Contains the specified text, matching case. |\n| `not_contains` | Does not contain the specified text, matching case. |\n| `equals_ignore_case` | Equal text ignoring case. |\n| `not_equals_ignore_case` | Different text ignoring case. |\n| `contains_ignore_case` | Contains the specified text ignoring case. |\n| `not_contains_ignore_case` | Does not contain the specified text ignoring case. |\n| `lower_than` | Strictly less than the supplied value. |\n| `greater_than` | Strictly greater than the supplied value. |\n| `is_not_empty` | Excludes null, false, zero, the string \"0\" and empty strings. Omit value or use null. |",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new Query resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Query"
+                            },
+                            "examples": {
+                                "basic": {
+                                    "summary": "Basic query",
+                                    "value": {
+                                        "platform": "facebook-ads",
+                                        "accounts": [
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "fields": [
+                                            "campaign_name",
+                                            "clicks",
+                                            "spend"
+                                        ]
+                                    }
+                                },
+                                "custom": {
+                                    "summary": "Custom date range",
+                                    "value": {
+                                        "platform": "facebook-ads",
+                                        "accounts": [
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "CUSTOM",
+                                        "start_date": "2026-01-01",
+                                        "end_date": "2026-01-31",
+                                        "fields": [
+                                            "campaign_name",
+                                            "clicks",
+                                            "spend"
+                                        ]
+                                    }
+                                },
+                                "daily": {
+                                    "summary": "Daily performance",
+                                    "value": {
+                                        "platform": "facebook-ads",
+                                        "accounts": [
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "fields": [
+                                            "time_increment_day",
+                                            "campaign_name",
+                                            "impressions",
+                                            "clicks",
+                                            "spend"
+                                        ]
+                                    }
+                                },
+                                "multiple": {
+                                    "summary": "Multiple accounts",
+                                    "value": {
+                                        "platform": "facebook-ads",
+                                        "accounts": [
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            },
+                                            {
+                                                "id": "act_222",
+                                                "source_id": "2"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "fields": [
+                                            "account_id",
+                                            "campaign_name",
+                                            "clicks",
+                                            "spend"
+                                        ]
+                                    }
+                                },
+                                "roles": {
+                                    "summary": "Dimensions and metrics",
+                                    "value": {
+                                        "platform": "facebook-ads",
+                                        "accounts": [
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "dimensions": [
+                                            "campaign_id",
+                                            "campaign_name"
+                                        ],
+                                        "metrics": [
+                                            "impressions",
+                                            "clicks",
+                                            "spend"
+                                        ]
+                                    }
+                                },
+                                "filtered": {
+                                    "summary": "Filtered query",
+                                    "value": {
+                                        "platform": "facebook-ads",
+                                        "accounts": [
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "fields": [
+                                            "campaign_name",
+                                            "clicks",
+                                            "spend"
+                                        ],
+                                        "filters": [
+                                            {
+                                                "field": "spend",
+                                                "type": "greater_than",
+                                                "value": 100
+                                            },
+                                            {
+                                                "field": "campaign_name",
+                                                "type": "contains_ignore_case",
+                                                "value": "france"
+                                            }
+                                        ]
+                                    }
+                                },
+                                "options": {
+                                    "summary": "Platform options",
+                                    "value": {
+                                        "platform": "facebook-ads",
+                                        "accounts": [
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "fields": [
+                                            "campaign_name",
+                                            "clicks",
+                                            "spend"
+                                        ],
+                                        "options": {
+                                            "attribution_window": [
+                                                "7d_click",
+                                                "1d_view"
+                                            ],
+                                            "use_account_attribution_setting": false
+                                        }
+                                    }
+                                },
+                                "csv": {
+                                    "summary": "CSV export",
+                                    "value": {
+                                        "platform": "facebook-ads",
+                                        "accounts": [
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "fields": [
+                                            "campaign_name",
+                                            "clicks",
+                                            "spend"
+                                        ],
+                                        "format": "csv"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "x-catchr-cli": {
+                    "command": "query"
+                }
+            }
+        },
         "/sources": {
             "get": {
                 "operationId": "listSources",
@@ -1788,6 +2032,190 @@
                     },
                     "name": {
                         "type": "string"
+                    }
+                }
+            },
+            "Query": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "platform",
+                    "accounts"
+                ],
+                "properties": {
+                    "platform": {
+                        "description": "One source platform ID from GET /connectors, such as facebook-ads. All accounts must use this platform.",
+                        "type": "string"
+                    },
+                    "accounts": {
+                        "description": "One or more accessible account and source pairs. Rows are appended in request order. Include the account ID field to distinguish accounts.",
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QueryAccount"
+                        }
+                    },
+                    "format": {
+                        "description": "Return a JSON array by default, or UTF-8 CSV with a header row. Empty results return an empty array or the CSV header alone.",
+                        "type": "string",
+                        "enum": [
+                            "json",
+                            "csv"
+                        ],
+                        "default": "json"
+                    },
+                    "fields": {
+                        "description": "Ordered field IDs from the connector catalogue. Use this list alone to infer roles. Fields absent from the static catalogue are treated as dimensions.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "dimensions": {
+                        "description": "Group results by these field IDs, for example campaign_name. Use alone or with metrics. Leave fields empty.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "metrics": {
+                        "description": "Measure these field IDs at the selected level of detail. Use alone or with dimensions. Explicitly list dynamic metrics here. Leave fields empty.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "filters": {
+                        "description": "All filters must match the same row before aggregation (logical AND). Omit this list to keep every row.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QueryFilter"
+                        }
+                    },
+                    "date": {
+                        "description": "Date preset. CUSTOM requires start_date. SINCE accepts since or start_date. LAST_X presets use offset_time.",
+                        "type": "string",
+                        "enum": [
+                            "TODAY",
+                            "YESTERDAY",
+                            "LAST_7_DAYS",
+                            "LAST_14_DAYS",
+                            "LAST_28_DAYS",
+                            "LAST_90_DAYS",
+                            "THIS_WEEK_START_SUNDAY",
+                            "LAST_WEEK_START_SUNDAY",
+                            "THIS_WEEK_START_MONDAY",
+                            "LAST_WEEK_START_MONDAY",
+                            "THIS_MONTH",
+                            "LAST_MONTH",
+                            "LAST_X_MONTH",
+                            "LAST_X_WEEK",
+                            "LAST_X_DAY",
+                            "LAST_X_YEAR",
+                            "THIS_QUARTER",
+                            "LAST_QUARTER",
+                            "THIS_YEAR",
+                            "LAST_YEAR",
+                            "LAST_365_DAYS",
+                            "CUSTOM",
+                            "SINCE"
+                        ],
+                        "default": "CUSTOM"
+                    },
+                    "start_date": {
+                        "description": "Inclusive start in YYYY-MM-DD. Required when date is CUSTOM or omitted. Also accepted as the fallback for SINCE.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "end_date": {
+                        "description": "Inclusive end for CUSTOM in YYYY-MM-DD. Defaults to today. Cannot precede start_date. Future dates are capped at today.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "since": {
+                        "description": "Inclusive first day for SINCE in YYYY-MM-DD. Takes precedence over start_date. The range ends today.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "include_current_date": {
+                        "description": "Extend supported historical periods through today without moving the start. LAST_7_DAYS can cover eight dates when true.",
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "offset_time": {
+                        "description": "Number of days, weeks, months or years for LAST_X presets. For 30 preceding days use LAST_X_DAY with 30.",
+                        "type": "integer",
+                        "default": 1
+                    },
+                    "options": {
+                        "description": "Connector options by ID from GET /connectors/{platform}/source/fields. Use scalar values or lists of scalars for multi-select options. Account and request parameters cannot be overridden.",
+                        "type": "object",
+                        "additionalProperties": true
+                    }
+                }
+            },
+            "QueryAccount": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "id",
+                    "source_id"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "External account ID from GET /accounts. Preserve any prefix and leading zeros.",
+                        "type": "string"
+                    },
+                    "source_id": {
+                        "description": "Catchr source ID from this account\u2019s sources list. Use the ID of an accessible source on the same platform.",
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                    }
+                }
+            },
+            "QueryFilter": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "field",
+                    "type"
+                ],
+                "properties": {
+                    "field": {
+                        "description": "Connector field ID to evaluate. Filter-only fields are omitted from the result.",
+                        "type": "string"
+                    },
+                    "type": {
+                        "description": "Comparison operator. Use an ignore_case variant for case-insensitive text matching. Numeric comparisons are strict.",
+                        "type": "string",
+                        "enum": [
+                            "equals",
+                            "not_equals",
+                            "contains",
+                            "not_contains",
+                            "equals_ignore_case",
+                            "not_equals_ignore_case",
+                            "contains_ignore_case",
+                            "not_contains_ignore_case",
+                            "lower_than",
+                            "greater_than",
+                            "is_not_empty"
+                        ]
+                    },
+                    "value": {
+                        "description": "Comparison value. Supply a string, number or boolean. For is_not_empty, omit value or send null. That test also excludes zero and false.",
+                        "type": [
+                            "string",
+                            "number",
+                            "boolean",
+                            "null"
+                        ]
                     }
                 }
             },
