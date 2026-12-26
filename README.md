@@ -1,13 +1,66 @@
 # Catchr TypeScript SDK
 
-Private preview of the Catchr public API. Build from this checkout with `npm ci && npm run build`.
+[![Client checks](https://github.com/catchr/catchr-typescript/actions/workflows/client.yml/badge.svg?branch=main)](https://github.com/catchr/catchr-typescript/actions/workflows/client.yml)
+[![License MIT](https://img.shields.io/badge/license-MIT-7d41f5)](LICENSE)
+[![API v1](https://img.shields.io/badge/Catchr_API-v1-1c1642)](https://docs.catchr.io/api/)
 
-## Discover connectors, inspect inventory and check organization usage
+Query marketing data from [Catchr](https://www.catchr.io). Discover available
+fields, find active accounts and export a campaign report as JSON or CSV.
 
-Supply `CATCHR_API_KEY` through your environment or secret manager. Keep the key
-out of source control and browser code. Use a server with Catchr public API v1
-enabled. Run each example separately. The lookup for an unknown action
-demonstrates HTTP 404.
+[API reference](https://docs.catchr.io/api/) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+## Install from source
+
+This is a private preview. From the repository root, use Node.js 20+ and npm.
+
+~~~sh
+npm ci && npm run build
+~~~
+
+The package is `@catchr/sdk`. The campaign example uses the local CommonJS build.
+
+## Verify your workspace
+
+Store the key from **Settings → API** in the `CATCHR_API_KEY` environment
+variable on your server. Keep it out of source control and browser code.
+Leave `CATCHR_BASE_URL` unset for Catchr. Only override it for a trusted
+test server with a separate test key.
+
+~~~typescript
+import { Catchr } from "@catchr/sdk";
+
+const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
+const result = await client.me();
+console.log(result);
+~~~
+
+Check the organization name and string ID before requesting any data.
+
+## Get campaign clicks for the last seven days
+
+[Find your active Facebook Ads account and source](https://docs.catchr.io/api/query/).
+Replace `act_111` and `1` in [query.json](query.json) with those IDs.
+Run the [campaign example](examples/campaigns.cjs) from the repository root.
+
+~~~sh
+node examples/campaigns.cjs
+~~~
+
+Example output
+
+~~~json
+[{"campaign_name":"Paris, France","clicks":12}]
+~~~
+
+An empty array means no rows matched. Check the date range and filters.
+For HTTP 401, verify the workspace and replace stale keys. For HTTP 404,
+check the requested identifier and whether the connector supports the action.
+
+## Operation reference
+
+Run examples separately with your own IDs. The unknown action example
+demonstrates HTTP 404. Usage covers the rolling last 30 days. A null
+limit means unlimited capacity. See [usage.json](usage.json).
 
 ### GET /v1/accounts – List accounts across sources grouped by platform and account ID
 
@@ -179,25 +232,11 @@ const result = await client.listSourceAccounts({"id": "1", "scope": "inactive"})
 console.log(result);
 ~~~
 
-The identity response contains an organization with a string ID and a name.
-
-~~~json
-{"organization":{"id":"12345","name":"Acme Agency"}}
-~~~
-
-The usage response covers the rolling last 30 days. Each summary contains `used`
-and `limit` for platforms and accounts. A null limit means unlimited capacity.
-Identify an account by its platform and ID. See `usage.json` for a complete example.
-
-If you receive HTTP 401, check that the key is current. Replace it if someone
-regenerated the company key. If the organization is unexpected, check which
-company supplied your key before making further requests.
-
 ## Verify the checkout
 
-Run `python3 verify.py` to build and exercise the client against a local test server.
-No real credentials are required.
+Before customizing the sample, run `python3 verify.py` with the prerequisites
+above and Python 3.10+ with venv. Rust builds also need rustfmt and clippy.
+The local test server uses synthetic credentials and checks the campaign output.
 
-Generated from Catchr public OpenAPI 1.0.0 by Atome.
-Submit changes to the generation templates there. The bundled contract SHA-256 is
-`70666aa7499c4f8496fd678da5dc11853b44102decf1cc765fd8abcd124e4efe`.
+Generated from [Catchr OpenAPI 1.0.0](openapi.json).
+Contract SHA-256 `70666aa7499c4f8496fd678da5dc11853b44102decf1cc765fd8abcd124e4efe`.

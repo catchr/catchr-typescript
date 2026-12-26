@@ -150,6 +150,18 @@ def test(command, url, *, fixture=False):
             raise RuntimeError('Client exposed its API key')
         return result
 
+    if fixture:
+        # Use the installed package and the freshly built CLI, never a global binary.
+        example = ['node', 'examples/campaigns.cjs']
+        if example[0] == 'python':
+            example[0] = command[0]
+        env = dict(os.environ, CATCHR_API_KEY=KEY, CATCHR_BASE_URL=url)
+        if example[0] == 'sh':
+            env['PATH'] = str(Path(command[0]).parent) + os.pathsep + env['PATH']
+        result = subprocess.run(example, capture_output=True, text=True, timeout=120, env=env)
+        if result.returncode or KEY in result.stdout + result.stderr or json.loads(result.stdout) != QUERY_ROWS:
+            raise RuntimeError('Campaign example failed or exposed the fixture key')
+
     ok = call(command)
     if ok.returncode or json.loads(ok.stdout) != EXPECTED:
         raise RuntimeError(ok.stderr or 'Unexpected response')

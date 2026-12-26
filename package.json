@@ -1,6 +1,9 @@
 {
   "name": "@catchr/sdk",
   "version": "0.1.0",
+  "license": "MIT",
+  "homepage": "https://docs.catchr.io/api/",
+  "repository": "github:catchr/catchr-typescript",
   "description": "Catchr public API client",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
