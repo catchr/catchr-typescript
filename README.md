@@ -4,14 +4,66 @@
 [![License MIT](https://img.shields.io/badge/license-MIT-7d41f5)](LICENSE)
 [![API v1](https://img.shields.io/badge/Catchr_API-v1-1c1642)](https://docs.catchr.io/api/)
 
-Query marketing data from [Catchr](https://www.catchr.io). Discover available
-fields, find active accounts and export a campaign report as JSON or CSV.
+**One marketing data API for your app and its AI assistant.**
 
-[API reference](https://docs.catchr.io/api/) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+Give customers a campaign dashboard they can ask questions about. Use the same typed API client on your server to power the chart and the answer.
+
+[Get started](#install-from-source) · [API reference](https://docs.catchr.io/api/) · [AI & MCP](https://docs.catchr.io/ai/) · [Open Catchr](https://app.catchr.io/)
+
+[![Catchr connects Google Ads, Meta Ads, Google Analytics, TikTok, Shopify and LinkedIn to Claude, ChatGPT, Looker Studio, Power BI, Google Sheets, BigQuery and the Catchr API.](assets/catchr.png)](https://www.catchr.io/)
+
+## Which campaigns got clicks in the last seven days?
+
+The [campaign example](examples/campaigns.cjs) reads [query.json](query.json) and returns
+Facebook Ads campaigns with at least one click in the last seven complete days.
+[Set up the client](#install-from-source) to run this example with your own account.
+
+~~~javascript
+const { Catchr, QueryFromJSON } = require('../dist');
+const client = new Catchr({
+  apiKey: process.env.CATCHR_API_KEY,
+  baseUrl: process.env.CATCHR_BASE_URL,
+});
+
+client.query(QueryFromJSON(require('../query.json')))
+  .then(rows => console.log(JSON.stringify(rows)))
+  .catch(error => {
+    console.error('Query failed', error.response?.status ?? error.name);
+    process.exitCode = 1;
+  });
+~~~
+
+Example response
+
+~~~json
+[{"campaign_name":"Paris, France","clicks":12}]
+~~~
+
+### Add an “Ask about this chart” button
+
+Run the query on your server with the same account and date filters as the chart. Give the assistant just the rows the current user can see.
+
+## Give your agent the numbers behind the answer
+
+Use the [source catalog](https://docs.catchr.io/sources/) to find the fields each
+platform supports. Connect your accounts once in Catchr and use one workspace key
+to query them. Your application controls which results reach the model.
+
+For an assistant that can call Catchr directly, [connect via MCP](https://docs.catchr.io/ai/)
+and try this prompt with an authorized Facebook Ads account.
+
+> Compare campaign clicks over the last seven complete days with the seven days before that.
+> Show the three largest drops, both click counts and the dates you used.
+> Flag missing data separately from zero clicks.
+
+To reproduce the comparison in code, remove the positive-click filter from
+the sample and request both periods separately. A campaign missing from one response needs a closer look.
 
 ## Install from source
 
 This is a private preview. From the repository root, use Node.js 20+ and npm.
+To try the client without a live key, [run the local checks](#verify-the-checkout)
+before editing the sample.
 
 ~~~sh
 npm ci && npm run build
@@ -36,201 +88,27 @@ console.log(result);
 
 Check the organization name and string ID before requesting any data.
 
-## Get campaign clicks for the last seven days
+## Run the campaign report
 
 [Find your active Facebook Ads account and source](https://docs.catchr.io/api/query/).
 Replace `act_111` and `1` in [query.json](query.json) with those IDs.
-Run the [campaign example](examples/campaigns.cjs) from the repository root.
 
 ~~~sh
 node examples/campaigns.cjs
-~~~
-
-Example output
-
-~~~json
-[{"campaign_name":"Paris, France","clicks":12}]
 ~~~
 
 An empty array means no rows matched. Check the date range and filters.
 For HTTP 401, verify the workspace and replace stale keys. For HTTP 404,
 check the requested identifier and whether the connector supports the action.
 
-## Operation reference
+## Explore the Catchr developer tools
 
-Run examples separately with your own IDs. The unknown action example
-demonstrates HTTP 404. Usage covers the rolling last 30 days. A null
-limit means unlimited capacity. See [usage.json](usage.json).
+[Python](https://github.com/catchr/catchr-python) · [TypeScript](https://github.com/catchr/catchr-typescript) · [PHP](https://github.com/catchr/catchr-php) · [Rust](https://github.com/catchr/catchr-rust) · [CLI](https://github.com/catchr/catchr-cli)
 
-### GET /v1/accounts – List accounts across sources grouped by platform and account ID
+The source repositories require preview access. [Browse the documentation](https://docs.catchr.io/)
+or [start your free trial](https://app.catchr.io/) to connect your first account.
 
-~~~typescript
-import { Catchr } from "@catchr/sdk";
-
-const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
-const result = await client.listAccounts({"scope": "available", "platform": "facebook-ads"});
-console.log(result);
-~~~
-
-### GET /v1/accounts/{platform}/{id} – Get one account and its source activations
-
-~~~typescript
-import { Catchr } from "@catchr/sdk";
-
-const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
-const result = await client.getAccount({"platform": "facebook-ads", "id": "act_111"});
-console.log(result);
-~~~
-
-### GET /v1/connectors – List available connectors
-
-~~~typescript
-import { Catchr } from "@catchr/sdk";
-
-const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
-const result = await client.listConnectors({"category": "ads", "capability": "source"});
-console.log(result);
-~~~
-
-### GET /v1/connectors/{platform} – Describe the capabilities and options of a connector
-
-~~~typescript
-import { Catchr } from "@catchr/sdk";
-
-const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
-const result = await client.getConnector({"platform": "facebook-ads"});
-console.log(result);
-~~~
-
-### GET /v1/connectors/{platform}/actions – List supported actions
-
-~~~typescript
-import { Catchr } from "@catchr/sdk";
-
-const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
-const result = await client.listConnectorActions({"platform": "facebook-ads"});
-console.log(result);
-~~~
-
-### GET /v1/connectors/{platform}/actions/{id} – Describe an available action
-
-~~~typescript
-import { Catchr } from "@catchr/sdk";
-
-const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
-const result = await client.getConnectorAction({"platform": "facebook-ads", "id": "unknown"});
-console.log(result);
-~~~
-
-### GET /v1/connectors/{platform}/destination – Describe destination job options
-
-~~~typescript
-import { Catchr } from "@catchr/sdk";
-
-const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
-const result = await client.getConnectorDestination({"platform": "big-query"});
-console.log(result);
-~~~
-
-### GET /v1/connectors/{platform}/source/fields – Search fields for a connector, report or connected account
-
-~~~typescript
-import { Catchr } from "@catchr/sdk";
-
-const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
-const result = await client.listConnectorFields({"platform": "amazon-ads", "kind": "metric", "limit": 2, "options": {"report": "SPONSORED_PRODUCTS"}});
-console.log(result);
-~~~
-
-### GET /v1/connectors/{platform}/source/fields/{id} – Describe one field for the selected context
-
-~~~typescript
-import { Catchr } from "@catchr/sdk";
-
-const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
-const result = await client.getConnectorField({"platform": "shopify", "id": "customer/city"});
-console.log(result);
-~~~
-
-### GET /v1/destinations – List configured export destinations
-
-~~~typescript
-import { Catchr } from "@catchr/sdk";
-
-const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
-const result = await client.listDestinations({"platform": "big-query"});
-console.log(result);
-~~~
-
-### GET /v1/destinations/{id} – Inspect a destination and its public settings
-
-~~~typescript
-import { Catchr } from "@catchr/sdk";
-
-const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
-const result = await client.getDestination({"id": "1"});
-console.log(result);
-~~~
-
-### GET /v1/me – Identify the organization associated with the API key
-
-~~~typescript
-import { Catchr } from "@catchr/sdk";
-
-const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
-const result = await client.me();
-console.log(result);
-~~~
-
-### GET /v1/usage – Get organization usage and limits for the last 30 days
-
-~~~typescript
-import { Catchr } from "@catchr/sdk";
-
-const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
-const result = await client.usage();
-console.log(result);
-~~~
-
-### POST /v1/query – Query one or more accounts as JSON or CSV
-
-~~~typescript
-import { Catchr } from "@catchr/sdk";
-
-const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
-const result = await client.query({"platform": "facebook-ads", "accounts": [{"id": "act_111", "sourceId": "1"}], "date": "LAST_7_DAYS", "fields": ["campaign_name", "clicks"], "filters": [{"field": "clicks", "type": "greater_than", "value": 0}], "format": "json"});
-console.log(result);
-~~~
-
-### GET /v1/sources – List configured sources and account counts
-
-~~~typescript
-import { Catchr } from "@catchr/sdk";
-
-const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
-const result = await client.listSources({"include": "accounts"});
-console.log(result);
-~~~
-
-### GET /v1/sources/{id} – Inspect a configured source
-
-~~~typescript
-import { Catchr } from "@catchr/sdk";
-
-const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
-const result = await client.getSource({"id": "1", "include": "accounts"});
-console.log(result);
-~~~
-
-### GET /v1/sources/{id}/accounts – List accounts with activation relative to one source
-
-~~~typescript
-import { Catchr } from "@catchr/sdk";
-
-const client = new Catchr({ apiKey: process.env.CATCHR_API_KEY! });
-const result = await client.listSourceAccounts({"id": "1", "scope": "inactive"});
-console.log(result);
-~~~
+[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## Verify the checkout
 

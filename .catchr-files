@@ -2,12 +2,16 @@
 .github/ISSUE_TEMPLATE/feature.md
 .github/PULL_REQUEST_TEMPLATE.md
 .github/workflows/client.yml
+.github/workflows/release.yml
 .gitignore
 CHANGELOG.md
 CONTRIBUTING.md
 LICENSE
 README.md
+RELEASE.md
 SECURITY.md
+VERSION
+assets/catchr.png
 examples.json
 examples/campaigns.cjs
 inventory.json
@@ -16,6 +20,7 @@ openapi.json
 package-lock.json
 package.json
 query.json
+release.py
 src/generated/apis/AccountsApi.ts
 src/generated/apis/ConnectorsApi.ts
 src/generated/apis/DestinationsApi.ts
