@@ -39,7 +39,10 @@ def typescript(work):
     run('npm', 'run', 'build')
     run('npm', 'pack', '--ignore-scripts', '--pack-destination', OUT)
     package = OUT / f'catchr-sdk-{VERSION}.tgz'
-    run('npm', 'publish', package, '--dry-run', '--access', 'public', '--ignore-scripts')
+    # Rehearse the tarball even when this version is already on npm.
+    # Only the real publish step checks the live registry for version conflicts.
+    run('npm', 'publish', package, '--dry-run', '--access', 'public', '--ignore-scripts',
+        '--offline', '--cache', work / 'publish-cache')
     run('npm', 'install', '--no-audit', '--ignore-scripts', '--no-fund', package, cwd=work)
     run('node', '-e', 'const sdk = require("@catchr/sdk"); '
         'if (typeof sdk.Catchr !== "function" || require("@catchr/sdk/package.json").version !== "'
