@@ -16,7 +16,7 @@ Give customers a campaign dashboard they can ask questions about. Use the same t
 
 The [campaign example](examples/campaigns.cjs) reads [query.json](query.json) and returns
 Facebook Ads campaigns with at least one click in the last seven complete days.
-[Set up the client](#install-from-source) to run this example with your own account.
+[Install from source](#install-from-source), then [run the example](#run-the-campaign-report) with your own account.
 
 ~~~javascript
 const { Catchr, QueryFromJSON } = require('../dist');
@@ -61,11 +61,14 @@ the sample and request both periods separately. A campaign missing from one resp
 
 ## Install from source
 
-This is a private preview. From the repository root, use Node.js 20+ and npm.
+You need Git and Node.js 20+ and npm. Clone the repository to get the client,
+the campaign example and its sample query.
 To try the client without a live key, [run the local checks](#verify-the-checkout)
 before editing the sample.
 
 ~~~sh
+git clone https://github.com/catchr/catchr-typescript.git
+cd catchr-typescript
 npm ci && npm run build
 ~~~
 
@@ -105,16 +108,23 @@ check the requested identifier and whether the connector supports the action.
 
 [Python](https://github.com/catchr/catchr-python) · [TypeScript](https://github.com/catchr/catchr-typescript) · [PHP](https://github.com/catchr/catchr-php) · [Rust](https://github.com/catchr/catchr-rust) · [CLI](https://github.com/catchr/catchr-cli)
 
-The source repositories require preview access. [Browse the documentation](https://docs.catchr.io/)
+[Browse the documentation](https://docs.catchr.io/)
 or [start your free trial](https://app.catchr.io/) to connect your first account.
 
-[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 ## Verify the checkout
 
 Before customizing the sample, run `python3 verify.py` with the prerequisites
 above and Python 3.10+ with venv. Rust builds also need rustfmt and clippy.
 The local test server uses synthetic credentials and checks the campaign output.
+
+## Support and license
+
+[Open an issue](https://github.com/catchr/catchr-typescript/issues/new/choose) with a reproducible example using
+synthetic data. [Report security issues privately](SECURITY.md).
+
+Catchr distributes this SDK under the [MIT License](LICENSE).
 
 Generated from [Catchr OpenAPI 1.0.0](openapi.json).
 Contract SHA-256 `70666aa7499c4f8496fd678da5dc11853b44102decf1cc765fd8abcd124e4efe`.
