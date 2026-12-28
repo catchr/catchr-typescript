@@ -18,8 +18,22 @@ export class Catchr {
   query(body: api.Query & { format?: 'json' }): Promise<Array<Record<string, unknown>>>;
   query(body: api.Query): Promise<Array<Record<string, unknown>> | string>;
   async query(body: api.Query): Promise<Array<Record<string, unknown>> | string> {
-    const response = await new api.QueryApi(this.config).runQueryRaw({ query: body });
-    return body.format === 'csv' ? response.raw.text() : response.value();
+    const response = await new api.AnalyticsApi(this.config).runQueryRaw({ query: body });
+    if (body.format === 'csv') return response.raw.text();
+    return new api.JSONApiResponse<Array<Record<string, unknown>>>(response.raw).value();
+  }
+
+  unifiedQuery(body: api.UnifiedQuery & { format: 'csv' }): Promise<string>;
+  unifiedQuery(body: api.UnifiedQuery & { format?: 'json' }): Promise<Array<Record<string, unknown>>>;
+  unifiedQuery(body: api.UnifiedQuery): Promise<Array<Record<string, unknown>> | string>;
+  async unifiedQuery(body: api.UnifiedQuery): Promise<Array<Record<string, unknown>> | string> {
+    const response = await new api.AnalyticsApi(this.config).runUnifiedQueryRaw({ unifiedQuery: body });
+    if (body.format === 'csv') return response.raw.text();
+    return new api.JSONApiResponse<Array<Record<string, unknown>>>(response.raw).value();
+  }
+
+  unifiedFields(body: api.UnifiedFields): Promise<api.UnifiedFieldList> {
+    return new api.AnalyticsApi(this.config).listUnifiedFields({ unifiedFields: body });
   }
 
   listAccounts(params: api.ListAccountsRequest = {}): Promise<api.AccountList> {

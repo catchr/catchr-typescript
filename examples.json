@@ -13,6 +13,34 @@
     "facebook-ads",
     "act_111"
   ],
+  "query_json": [
+    "query",
+    "--body",
+    "{\"platform\": \"facebook-ads\", \"accounts\": [{\"id\": \"act_111\", \"source_id\": \"1\"}], \"date\": \"LAST_7_DAYS\", \"fields\": [\"campaign_name\", \"clicks\"], \"filters\": [{\"field\": \"clicks\", \"type\": \"greater_than\", \"value\": 0}], \"format\": \"json\"}"
+  ],
+  "query_csv": [
+    "query",
+    "--body",
+    "{\"platform\": \"facebook-ads\", \"accounts\": [{\"id\": \"act_111\", \"source_id\": \"1\"}], \"date\": \"LAST_7_DAYS\", \"fields\": [\"campaign_name\", \"clicks\"], \"filters\": [{\"field\": \"clicks\", \"type\": \"greater_than\", \"value\": 0}], \"format\": \"csv\"}"
+  ],
+  "unified_fields": [
+    "analytics",
+    "fields",
+    "--body",
+    "{\"accounts\": [{\"id\": \"1234567890\", \"source_id\": \"2\"}, {\"id\": \"act_111\", \"source_id\": \"1\"}]}"
+  ],
+  "unified_query_json": [
+    "analytics",
+    "query",
+    "--body",
+    "{\"accounts\": [{\"id\": \"1234567890\", \"source_id\": \"2\"}, {\"id\": \"act_111\", \"source_id\": \"1\"}], \"date\": \"LAST_7_DAYS\", \"fields\": [\"cost_per_click\"], \"format\": \"json\"}"
+  ],
+  "unified_query_csv": [
+    "analytics",
+    "query",
+    "--body",
+    "{\"accounts\": [{\"id\": \"1234567890\", \"source_id\": \"2\"}, {\"id\": \"act_111\", \"source_id\": \"1\"}], \"date\": \"LAST_7_DAYS\", \"fields\": [\"cost_per_click\"], \"format\": \"csv\"}"
+  ],
   "listConnectors": [
     "connectors",
     "list",
@@ -73,16 +101,6 @@
     "destinations",
     "get",
     "1"
-  ],
-  "query_json": [
-    "query",
-    "--body",
-    "{\"platform\": \"facebook-ads\", \"accounts\": [{\"id\": \"act_111\", \"source_id\": \"1\"}], \"date\": \"LAST_7_DAYS\", \"fields\": [\"campaign_name\", \"clicks\"], \"filters\": [{\"field\": \"clicks\", \"type\": \"greater_than\", \"value\": 0}], \"format\": \"json\"}"
-  ],
-  "query_csv": [
-    "query",
-    "--body",
-    "{\"platform\": \"facebook-ads\", \"accounts\": [{\"id\": \"act_111\", \"source_id\": \"1\"}], \"date\": \"LAST_7_DAYS\", \"fields\": [\"campaign_name\", \"clicks\"], \"filters\": [{\"field\": \"clicks\", \"type\": \"greater_than\", \"value\": 0}], \"format\": \"csv\"}"
   ],
   "listSources": [
     "sources",

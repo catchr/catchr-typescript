@@ -22,10 +22,10 @@ package.json
 query.json
 release.py
 src/generated/apis/AccountsApi.ts
+src/generated/apis/AnalyticsApi.ts
 src/generated/apis/ConnectorsApi.ts
 src/generated/apis/DestinationsApi.ts
 src/generated/apis/OrganizationApi.ts
-src/generated/apis/QueryApi.ts
 src/generated/apis/SourcesApi.ts
 src/generated/apis/index.ts
 src/generated/index.ts
@@ -62,6 +62,10 @@ src/generated/models/QueryFilter.ts
 src/generated/models/Source.ts
 src/generated/models/SourceCapability.ts
 src/generated/models/SourceList.ts
+src/generated/models/UnifiedField.ts
+src/generated/models/UnifiedFieldList.ts
+src/generated/models/UnifiedFields.ts
+src/generated/models/UnifiedQuery.ts
 src/generated/models/Usage.ts
 src/generated/models/UsageAccount.ts
 src/generated/models/UsageQuota.ts
@@ -70,5 +74,7 @@ src/generated/models/index.ts
 src/generated/runtime.ts
 src/index.ts
 tsconfig.json
+unified-fields.json
+unified-query.json
 usage.json
 verify.py

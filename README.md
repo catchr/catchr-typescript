@@ -137,4 +137,4 @@ synthetic data. [Report security issues privately](SECURITY.md).
 Catchr distributes this SDK under the [MIT License](LICENSE).
 
 Generated from [Catchr OpenAPI 1.0.0](openapi.json).
-Contract SHA-256 `70666aa7499c4f8496fd678da5dc11853b44102decf1cc765fd8abcd124e4efe`.
+Contract SHA-256 `3c30550334f9638f1c018d7b8aadce9d30dc7ac61488f735e913a614af29f429`.

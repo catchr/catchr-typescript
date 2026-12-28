@@ -402,6 +402,1012 @@
                 }
             }
         },
+        "/query": {
+            "post": {
+                "operationId": "runQuery",
+                "tags": [
+                    "Analytics"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Requested rows",
+                        "content": {
+                            "application/json": {
+                                "example": [
+                                    {
+                                        "campaign_name": "Paris, France",
+                                        "clicks": 12
+                                    }
+                                ],
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "additionalProperties": true
+                                    }
+                                }
+                            },
+                            "text/csv": {
+                                "example": "campaign_name,clicks\n\"Paris, France\",12\n",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid query",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid query",
+                                    "status": 400,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Extraction unavailable for this company",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Extraction unavailable for this company",
+                                    "status": 403,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Source or account unavailable",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Source or account unavailable",
+                                    "status": 404,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid request body",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid request body",
+                                    "status": 422,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "Data provider failed",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Data provider failed",
+                                    "status": 502,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Query one or more accounts as JSON or CSV",
+                "description": "Run a synchronous report on **one platform**. Select a request example below and replace the sample IDs with your own.\n\n1. Choose a source platform from `GET /connectors`.\n2. Find an account with `GET /accounts?scope=active`. Pass its `id` and a matching `sources[].id` as `source_id`. Both are strings.\n3. Use `GET /connectors/{platform}/source/fields` to discover field IDs and options. Provide `source_id` and `account_id` together for account-specific fields.\n\n**Columns.** Provide a nonempty `fields` list, or supply `dimensions`, `metrics` or both. Do not mix the two modes. Dimensions define the grouping. List dynamic metrics explicitly. Filters are combined with AND before aggregation and can refer to fields outside the output.\n\n**Dates.** Use a preset or send `start_date` for `CUSTOM` (the default). Dates are inclusive and use `YYYY-MM-DD`. The end defaults to today. For `SINCE`, send `since` or `start_date`. For `LAST_X_DAY`, `LAST_X_WEEK`, `LAST_X_MONTH` and `LAST_X_YEAR`, `offset_time` defaults to 1. Including today extends supported historical ranges without shifting their start.\n\n**Results.** Accounts are queried independently. Include an account identifier to distinguish their rows. A failed account fails the request. The default is a JSON array, without pagination. Use `format: \"csv\"` for UTF-8 CSV. Columns follow `fields` or dimensions followed by metrics. Missing values appear as null in JSON and empty CSV cells.\n\n### Date ranges\n\n| Preset | Range |\n| --- | --- |\n| `TODAY` | Today only. |\n| `YESTERDAY` | Yesterday only. |\n| `LAST_7_DAYS` | Previous 7 days through yesterday by default. |\n| `LAST_14_DAYS` | Previous 14 days through yesterday by default. |\n| `LAST_28_DAYS` | Previous 28 days through yesterday by default. |\n| `LAST_90_DAYS` | Previous 90 days through yesterday by default. |\n| `THIS_WEEK_START_SUNDAY` | Sunday of the current week through today. |\n| `LAST_WEEK_START_SUNDAY` | Previous Sunday to Saturday week. |\n| `THIS_WEEK_START_MONDAY` | Monday of the current week through today. |\n| `LAST_WEEK_START_MONDAY` | Previous Monday to Sunday week. |\n| `THIS_MONTH` | First day of this month through today. |\n| `LAST_MONTH` | Previous calendar month by default. |\n| `LAST_X_MONTH` | Previous X complete calendar months by default. |\n| `LAST_X_WEEK` | Previous X rolling weeks through yesterday by default. |\n| `LAST_X_DAY` | Previous X days through yesterday by default. |\n| `LAST_X_YEAR` | Previous X complete calendar years by default. |\n| `THIS_QUARTER` | First day of this quarter through today. |\n| `LAST_QUARTER` | Previous calendar quarter. |\n| `THIS_YEAR` | January 1 of this year through today. |\n| `LAST_YEAR` | Previous calendar year by default. |\n| `LAST_365_DAYS` | Previous 365 days through yesterday by default. |\n| `CUSTOM` | From start_date through end_date, or today if omitted. |\n| `SINCE` | From since or start_date through today. |\n\nFor example, on January 8, `LAST_7_DAYS` covers January 1\u20137. With `include_current_date: true` it covers January 1\u20138. The flag extends the fixed day windows, LAST_X periods, LAST_MONTH and LAST_YEAR.\n\n### Filter operators\n\n| Operator | Match |\n| --- | --- |\n| `equals` | Equal to the supplied value. |\n| `not_equals` | Different from the supplied value. |\n| `contains` | Contains the specified text, matching case. |\n| `not_contains` | Does not contain the specified text, matching case. |\n| `equals_ignore_case` | Equal text ignoring case. |\n| `not_equals_ignore_case` | Different text ignoring case. |\n| `contains_ignore_case` | Contains the specified text ignoring case. |\n| `not_contains_ignore_case` | Does not contain the specified text ignoring case. |\n| `lower_than` | Strictly less than the supplied value. |\n| `greater_than` | Strictly greater than the supplied value. |\n| `is_not_empty` | Excludes null, false, zero, the string \"0\" and empty strings. Omit value or use null. |",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new Query resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Query"
+                            },
+                            "examples": {
+                                "basic": {
+                                    "summary": "Basic query",
+                                    "value": {
+                                        "platform": "facebook-ads",
+                                        "accounts": [
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "fields": [
+                                            "campaign_name",
+                                            "clicks",
+                                            "spend"
+                                        ]
+                                    }
+                                },
+                                "custom": {
+                                    "summary": "Custom date range",
+                                    "value": {
+                                        "platform": "facebook-ads",
+                                        "accounts": [
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "CUSTOM",
+                                        "start_date": "2026-01-01",
+                                        "end_date": "2026-01-31",
+                                        "fields": [
+                                            "campaign_name",
+                                            "clicks",
+                                            "spend"
+                                        ]
+                                    }
+                                },
+                                "daily": {
+                                    "summary": "Daily performance",
+                                    "value": {
+                                        "platform": "facebook-ads",
+                                        "accounts": [
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "fields": [
+                                            "time_increment_day",
+                                            "campaign_name",
+                                            "impressions",
+                                            "clicks",
+                                            "spend"
+                                        ]
+                                    }
+                                },
+                                "multiple": {
+                                    "summary": "Multiple accounts",
+                                    "value": {
+                                        "platform": "facebook-ads",
+                                        "accounts": [
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            },
+                                            {
+                                                "id": "act_222",
+                                                "source_id": "2"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "fields": [
+                                            "account_id",
+                                            "campaign_name",
+                                            "clicks",
+                                            "spend"
+                                        ]
+                                    }
+                                },
+                                "roles": {
+                                    "summary": "Dimensions and metrics",
+                                    "value": {
+                                        "platform": "facebook-ads",
+                                        "accounts": [
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "dimensions": [
+                                            "campaign_id",
+                                            "campaign_name"
+                                        ],
+                                        "metrics": [
+                                            "impressions",
+                                            "clicks",
+                                            "spend"
+                                        ]
+                                    }
+                                },
+                                "filtered": {
+                                    "summary": "Filtered query",
+                                    "value": {
+                                        "platform": "facebook-ads",
+                                        "accounts": [
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "fields": [
+                                            "campaign_name",
+                                            "clicks",
+                                            "spend"
+                                        ],
+                                        "filters": [
+                                            {
+                                                "field": "spend",
+                                                "type": "greater_than",
+                                                "value": 100
+                                            },
+                                            {
+                                                "field": "campaign_name",
+                                                "type": "contains_ignore_case",
+                                                "value": "france"
+                                            }
+                                        ]
+                                    }
+                                },
+                                "options": {
+                                    "summary": "Platform options",
+                                    "value": {
+                                        "platform": "facebook-ads",
+                                        "accounts": [
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "fields": [
+                                            "campaign_name",
+                                            "clicks",
+                                            "spend"
+                                        ],
+                                        "options": {
+                                            "attribution_window": [
+                                                "7d_click",
+                                                "1d_view"
+                                            ],
+                                            "use_account_attribution_setting": false
+                                        }
+                                    }
+                                },
+                                "csv": {
+                                    "summary": "CSV export",
+                                    "value": {
+                                        "platform": "facebook-ads",
+                                        "accounts": [
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "fields": [
+                                            "campaign_name",
+                                            "clicks",
+                                            "spend"
+                                        ],
+                                        "format": "csv"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "x-catchr-cli": {
+                    "command": "query"
+                }
+            }
+        },
+        "/unified/fields": {
+            "post": {
+                "operationId": "listUnifiedFields",
+                "tags": [
+                    "Analytics"
+                ],
+                "responses": {
+                    "400": {
+                        "description": "Invalid or incompatible selection",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid or incompatible selection",
+                                    "status": 400,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Access unavailable for this company",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Access unavailable for this company",
+                                    "status": 403,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Source or account unavailable",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Source or account unavailable",
+                                    "status": 404,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid request body",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid request body",
+                                    "status": 422,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "Data provider failed",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Data provider failed",
+                                    "status": 502,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "UnifiedFields resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnifiedFieldList"
+                                },
+                                "example": {
+                                    "category": "ads",
+                                    "fields": [
+                                        {
+                                            "id": "platform",
+                                            "kind": "dimension",
+                                            "type": "text",
+                                            "aggregation": null
+                                        },
+                                        {
+                                            "id": "clicks",
+                                            "kind": "metric",
+                                            "type": "number",
+                                            "aggregation": "sum"
+                                        },
+                                        {
+                                            "id": "cost_per_click",
+                                            "kind": "metric",
+                                            "type": "number",
+                                            "aggregation": "ratio_of_sums"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Discover unified fields for selected accounts",
+                "description": "Discover the public unified fields available for the entire account selection. Reuse the same account and source pairs as POST /unified/query. Catchr infers the common category and checks the effective field mappings of every selected account.\n\nThe result contains the category and a fields list. Each field ID can be copied into query fields or filters. Dimensions define the grouping. Metric aggregation describes how its values are combined.\n\nDiscovery does not extract report rows. Account checks can contact the provider. A successful discovery does not guarantee future provider availability. Query execution repeats access and compatibility checks, so clients can submit a report directly.",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new UnifiedFields resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UnifiedFields"
+                            },
+                            "examples": {
+                                "selected": {
+                                    "summary": "Fields shared by Google Ads and Meta Ads accounts",
+                                    "value": {
+                                        "accounts": [
+                                            {
+                                                "id": "1234567890",
+                                                "source_id": "2"
+                                            },
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "x-catchr-cli": {
+                    "command": "analytics fields"
+                }
+            }
+        },
+        "/unified/query": {
+            "post": {
+                "operationId": "runUnifiedQuery",
+                "tags": [
+                    "Analytics"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Requested aggregate rows",
+                        "content": {
+                            "application/json": {
+                                "example": [
+                                    {
+                                        "cost_per_click": 1.5
+                                    }
+                                ],
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "additionalProperties": true
+                                    }
+                                }
+                            },
+                            "text/csv": {
+                                "example": "cost_per_click\n1.5\n",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid selection, fields or query",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid selection, fields or query",
+                                    "status": 400,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid company API key",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Invalid company credentials."
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Extraction unavailable for this company",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Extraction unavailable for this company",
+                                    "status": 403,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Source or account unavailable",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Source or account unavailable",
+                                    "status": 404,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid request body",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Invalid request body",
+                                    "status": 422,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "Data provider failed",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "integer"
+                                        },
+                                        "type": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "title": "An error occurred",
+                                    "detail": "Data provider failed",
+                                    "status": 502,
+                                    "type": "about:blank"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Aggregate unified fields across compatible accounts",
+                "description": "Send the account and source pairs already selected from GET /accounts. Catchr infers their platforms and common reporting category. Accounts must be active in the company identified by the Bearer key.\n\nUse the short unified field IDs directly. Request cost_per_click for one aggregate across all accounts. Add platform to a report field to group by platform. When available, day groups by day of the month and year_month_day groups by full calendar date. Adding a metric shows its value without changing the grouping. Discovery through POST /unified/fields is optional.\n\nColumns follow the requested field order. Calculation dependencies stay hidden. Ratios use aggregated components. Every account must be compatible before extraction starts. A failed account fails the request, without partial results.\n\nChoose a date preset or a fixed range. The default response is a JSON array. Use format csv for UTF-8 CSV. Empty reports return [] or the CSV header. Unknown attributes, historical field prefixes, duplicate fields and duplicate account selections are rejected.\n\n### Date ranges\n\n| Preset | Range |\n| --- | --- |\n| `TODAY` | Today only. |\n| `YESTERDAY` | Yesterday only. |\n| `LAST_7_DAYS` | Previous 7 days through yesterday by default. |\n| `LAST_14_DAYS` | Previous 14 days through yesterday by default. |\n| `LAST_28_DAYS` | Previous 28 days through yesterday by default. |\n| `LAST_90_DAYS` | Previous 90 days through yesterday by default. |\n| `THIS_WEEK_START_SUNDAY` | Sunday of the current week through today. |\n| `LAST_WEEK_START_SUNDAY` | Previous Sunday to Saturday week. |\n| `THIS_WEEK_START_MONDAY` | Monday of the current week through today. |\n| `LAST_WEEK_START_MONDAY` | Previous Monday to Sunday week. |\n| `THIS_MONTH` | First day of this month through today. |\n| `LAST_MONTH` | Previous calendar month by default. |\n| `LAST_X_MONTH` | Previous X complete calendar months by default. |\n| `LAST_X_WEEK` | Previous X rolling weeks through yesterday by default. |\n| `LAST_X_DAY` | Previous X days through yesterday by default. |\n| `LAST_X_YEAR` | Previous X complete calendar years by default. |\n| `THIS_QUARTER` | First day of this quarter through today. |\n| `LAST_QUARTER` | Previous calendar quarter. |\n| `THIS_YEAR` | January 1 of this year through today. |\n| `LAST_YEAR` | Previous calendar year by default. |\n| `LAST_365_DAYS` | Previous 365 days through yesterday by default. |\n| `CUSTOM` | From start_date through end_date, or today if omitted. |\n| `SINCE` | From since or start_date through today. |\n\nFor example, on January 8, `LAST_7_DAYS` covers January 1\u20137. With `include_current_date: true` it covers January 1\u20138. The flag extends the fixed day windows, LAST_X periods, LAST_MONTH and LAST_YEAR.\n\n### Filter operators\n\n| Operator | Match |\n| --- | --- |\n| `equals` | Equal to the supplied value. |\n| `not_equals` | Different from the supplied value. |\n| `contains` | Contains the specified text, matching case. |\n| `not_contains` | Does not contain the specified text, matching case. |\n| `equals_ignore_case` | Equal text ignoring case. |\n| `not_equals_ignore_case` | Different text ignoring case. |\n| `contains_ignore_case` | Contains the specified text ignoring case. |\n| `not_contains_ignore_case` | Does not contain the specified text ignoring case. |\n| `lower_than` | Strictly less than the supplied value. |\n| `greater_than` | Strictly greater than the supplied value. |\n| `is_not_empty` | Excludes null, false, zero, the string \"0\" and empty strings. Omit value or use null. |",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new UnifiedQuery resource",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UnifiedQuery"
+                            },
+                            "examples": {
+                                "total": {
+                                    "summary": "One cost per click across Google Ads and Meta Ads",
+                                    "value": {
+                                        "accounts": [
+                                            {
+                                                "id": "1234567890",
+                                                "source_id": "2"
+                                            },
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "fields": [
+                                            "cost_per_click"
+                                        ]
+                                    }
+                                },
+                                "platform": {
+                                    "summary": "Group the same ratio by platform",
+                                    "value": {
+                                        "accounts": [
+                                            {
+                                                "id": "1234567890",
+                                                "source_id": "2"
+                                            },
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "fields": [
+                                            "platform",
+                                            "cost_per_click"
+                                        ]
+                                    }
+                                },
+                                "components": {
+                                    "summary": "Include the components in requested order",
+                                    "value": {
+                                        "accounts": [
+                                            {
+                                                "id": "1234567890",
+                                                "source_id": "2"
+                                            },
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "fields": [
+                                            "platform",
+                                            "cost",
+                                            "clicks",
+                                            "cost_per_click"
+                                        ]
+                                    }
+                                },
+                                "custom": {
+                                    "summary": "Use a fixed inclusive period",
+                                    "value": {
+                                        "accounts": [
+                                            {
+                                                "id": "1234567890",
+                                                "source_id": "2"
+                                            },
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "fields": [
+                                            "cost_per_click"
+                                        ],
+                                        "start_date": "2025-01-01",
+                                        "end_date": "2025-01-07"
+                                    }
+                                },
+                                "filtered": {
+                                    "summary": "Filter the aggregated ratio",
+                                    "value": {
+                                        "accounts": [
+                                            {
+                                                "id": "1234567890",
+                                                "source_id": "2"
+                                            },
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "fields": [
+                                            "cost_per_click"
+                                        ],
+                                        "filters": [
+                                            {
+                                                "field": "cost_per_click",
+                                                "type": "greater_than",
+                                                "value": 1
+                                            }
+                                        ]
+                                    }
+                                },
+                                "csv": {
+                                    "summary": "Export the same aggregate as CSV",
+                                    "value": {
+                                        "accounts": [
+                                            {
+                                                "id": "1234567890",
+                                                "source_id": "2"
+                                            },
+                                            {
+                                                "id": "act_111",
+                                                "source_id": "1"
+                                            }
+                                        ],
+                                        "date": "LAST_7_DAYS",
+                                        "fields": [
+                                            "cost_per_click"
+                                        ],
+                                        "format": "csv"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "x-catchr-cli": {
+                    "command": "analytics query"
+                }
+            }
+        },
         "/connectors": {
             "get": {
                 "operationId": "listConnectors",
@@ -1980,410 +2986,6 @@
                 }
             }
         },
-        "/query": {
-            "post": {
-                "operationId": "runQuery",
-                "tags": [
-                    "Query"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Requested rows",
-                        "content": {
-                            "application/json": {
-                                "example": [
-                                    {
-                                        "campaign_name": "Paris, France",
-                                        "clicks": 12
-                                    }
-                                ],
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "object",
-                                        "additionalProperties": true
-                                    }
-                                }
-                            },
-                            "text/csv": {
-                                "example": "campaign_name,clicks\n\"Paris, France\",12\n",
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        },
-                        "links": {}
-                    },
-                    "400": {
-                        "description": "Invalid query",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "title": {
-                                            "type": "string"
-                                        },
-                                        "detail": {
-                                            "type": "string"
-                                        },
-                                        "status": {
-                                            "type": "integer"
-                                        },
-                                        "type": {
-                                            "type": "string"
-                                        }
-                                    }
-                                },
-                                "example": {
-                                    "title": "An error occurred",
-                                    "detail": "Invalid query",
-                                    "status": 400,
-                                    "type": "about:blank"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Missing or invalid company API key",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "message"
-                                    ],
-                                    "properties": {
-                                        "message": {
-                                            "type": "string"
-                                        }
-                                    }
-                                },
-                                "example": {
-                                    "message": "Invalid company credentials."
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Extraction unavailable for this company",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "title": {
-                                            "type": "string"
-                                        },
-                                        "detail": {
-                                            "type": "string"
-                                        },
-                                        "status": {
-                                            "type": "integer"
-                                        },
-                                        "type": {
-                                            "type": "string"
-                                        }
-                                    }
-                                },
-                                "example": {
-                                    "title": "An error occurred",
-                                    "detail": "Extraction unavailable for this company",
-                                    "status": 403,
-                                    "type": "about:blank"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Source or account unavailable",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "title": {
-                                            "type": "string"
-                                        },
-                                        "detail": {
-                                            "type": "string"
-                                        },
-                                        "status": {
-                                            "type": "integer"
-                                        },
-                                        "type": {
-                                            "type": "string"
-                                        }
-                                    }
-                                },
-                                "example": {
-                                    "title": "An error occurred",
-                                    "detail": "Source or account unavailable",
-                                    "status": 404,
-                                    "type": "about:blank"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Invalid request body",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "title": {
-                                            "type": "string"
-                                        },
-                                        "detail": {
-                                            "type": "string"
-                                        },
-                                        "status": {
-                                            "type": "integer"
-                                        },
-                                        "type": {
-                                            "type": "string"
-                                        }
-                                    }
-                                },
-                                "example": {
-                                    "title": "An error occurred",
-                                    "detail": "Invalid request body",
-                                    "status": 422,
-                                    "type": "about:blank"
-                                }
-                            }
-                        }
-                    },
-                    "502": {
-                        "description": "Data provider failed",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "title": {
-                                            "type": "string"
-                                        },
-                                        "detail": {
-                                            "type": "string"
-                                        },
-                                        "status": {
-                                            "type": "integer"
-                                        },
-                                        "type": {
-                                            "type": "string"
-                                        }
-                                    }
-                                },
-                                "example": {
-                                    "title": "An error occurred",
-                                    "detail": "Data provider failed",
-                                    "status": 502,
-                                    "type": "about:blank"
-                                }
-                            }
-                        }
-                    }
-                },
-                "summary": "Query one or more accounts as JSON or CSV",
-                "description": "Run a synchronous report on **one platform**. Select a request example below and replace the sample IDs with your own.\n\n1. Choose a source platform from `GET /connectors`.\n2. Find an account with `GET /accounts?scope=active`. Pass its `id` and a matching `sources[].id` as `source_id`. Both are strings.\n3. Use `GET /connectors/{platform}/source/fields` to discover field IDs and options. Provide `source_id` and `account_id` together for account-specific fields.\n\n**Columns.** Provide a nonempty `fields` list, or supply `dimensions`, `metrics` or both. Do not mix the two modes. Dimensions define the grouping. List dynamic metrics explicitly. Filters are combined with AND before aggregation and can refer to fields outside the output.\n\n**Dates.** Use a preset or send `start_date` for `CUSTOM` (the default). Dates are inclusive and use `YYYY-MM-DD`. The end defaults to today. For `SINCE`, send `since` or `start_date`. For `LAST_X_DAY`, `LAST_X_WEEK`, `LAST_X_MONTH` and `LAST_X_YEAR`, `offset_time` defaults to 1. Including today extends supported historical ranges without shifting their start.\n\n**Results.** Accounts are queried independently. Include an account identifier to distinguish their rows. A failed account fails the request. The default is a JSON array, without pagination. Use `format: \"csv\"` for UTF-8 CSV. Columns follow `fields` or dimensions followed by metrics. Missing values appear as null in JSON and empty CSV cells.\n\n### Date ranges\n\n| Preset | Range |\n| --- | --- |\n| `TODAY` | Today only. |\n| `YESTERDAY` | Yesterday only. |\n| `LAST_7_DAYS` | Previous 7 days through yesterday by default. |\n| `LAST_14_DAYS` | Previous 14 days through yesterday by default. |\n| `LAST_28_DAYS` | Previous 28 days through yesterday by default. |\n| `LAST_90_DAYS` | Previous 90 days through yesterday by default. |\n| `THIS_WEEK_START_SUNDAY` | Sunday of the current week through today. |\n| `LAST_WEEK_START_SUNDAY` | Previous Sunday to Saturday week. |\n| `THIS_WEEK_START_MONDAY` | Monday of the current week through today. |\n| `LAST_WEEK_START_MONDAY` | Previous Monday to Sunday week. |\n| `THIS_MONTH` | First day of this month through today. |\n| `LAST_MONTH` | Previous calendar month by default. |\n| `LAST_X_MONTH` | Previous X complete calendar months by default. |\n| `LAST_X_WEEK` | Previous X rolling weeks through yesterday by default. |\n| `LAST_X_DAY` | Previous X days through yesterday by default. |\n| `LAST_X_YEAR` | Previous X complete calendar years by default. |\n| `THIS_QUARTER` | First day of this quarter through today. |\n| `LAST_QUARTER` | Previous calendar quarter. |\n| `THIS_YEAR` | January 1 of this year through today. |\n| `LAST_YEAR` | Previous calendar year by default. |\n| `LAST_365_DAYS` | Previous 365 days through yesterday by default. |\n| `CUSTOM` | From start_date through end_date, or today if omitted. |\n| `SINCE` | From since or start_date through today. |\n\nFor example, on January 8, `LAST_7_DAYS` covers January 1\u20137. With `include_current_date: true` it covers January 1\u20138. The flag extends the fixed day windows, LAST_X periods, LAST_MONTH and LAST_YEAR.\n\n### Filter operators\n\n| Operator | Match |\n| --- | --- |\n| `equals` | Equal to the supplied value. |\n| `not_equals` | Different from the supplied value. |\n| `contains` | Contains the specified text, matching case. |\n| `not_contains` | Does not contain the specified text, matching case. |\n| `equals_ignore_case` | Equal text ignoring case. |\n| `not_equals_ignore_case` | Different text ignoring case. |\n| `contains_ignore_case` | Contains the specified text ignoring case. |\n| `not_contains_ignore_case` | Does not contain the specified text ignoring case. |\n| `lower_than` | Strictly less than the supplied value. |\n| `greater_than` | Strictly greater than the supplied value. |\n| `is_not_empty` | Excludes null, false, zero, the string \"0\" and empty strings. Omit value or use null. |",
-                "parameters": [],
-                "requestBody": {
-                    "description": "The new Query resource",
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Query"
-                            },
-                            "examples": {
-                                "basic": {
-                                    "summary": "Basic query",
-                                    "value": {
-                                        "platform": "facebook-ads",
-                                        "accounts": [
-                                            {
-                                                "id": "act_111",
-                                                "source_id": "1"
-                                            }
-                                        ],
-                                        "date": "LAST_7_DAYS",
-                                        "fields": [
-                                            "campaign_name",
-                                            "clicks",
-                                            "spend"
-                                        ]
-                                    }
-                                },
-                                "custom": {
-                                    "summary": "Custom date range",
-                                    "value": {
-                                        "platform": "facebook-ads",
-                                        "accounts": [
-                                            {
-                                                "id": "act_111",
-                                                "source_id": "1"
-                                            }
-                                        ],
-                                        "date": "CUSTOM",
-                                        "start_date": "2026-01-01",
-                                        "end_date": "2026-01-31",
-                                        "fields": [
-                                            "campaign_name",
-                                            "clicks",
-                                            "spend"
-                                        ]
-                                    }
-                                },
-                                "daily": {
-                                    "summary": "Daily performance",
-                                    "value": {
-                                        "platform": "facebook-ads",
-                                        "accounts": [
-                                            {
-                                                "id": "act_111",
-                                                "source_id": "1"
-                                            }
-                                        ],
-                                        "date": "LAST_7_DAYS",
-                                        "fields": [
-                                            "time_increment_day",
-                                            "campaign_name",
-                                            "impressions",
-                                            "clicks",
-                                            "spend"
-                                        ]
-                                    }
-                                },
-                                "multiple": {
-                                    "summary": "Multiple accounts",
-                                    "value": {
-                                        "platform": "facebook-ads",
-                                        "accounts": [
-                                            {
-                                                "id": "act_111",
-                                                "source_id": "1"
-                                            },
-                                            {
-                                                "id": "act_222",
-                                                "source_id": "2"
-                                            }
-                                        ],
-                                        "date": "LAST_7_DAYS",
-                                        "fields": [
-                                            "account_id",
-                                            "campaign_name",
-                                            "clicks",
-                                            "spend"
-                                        ]
-                                    }
-                                },
-                                "roles": {
-                                    "summary": "Dimensions and metrics",
-                                    "value": {
-                                        "platform": "facebook-ads",
-                                        "accounts": [
-                                            {
-                                                "id": "act_111",
-                                                "source_id": "1"
-                                            }
-                                        ],
-                                        "date": "LAST_7_DAYS",
-                                        "dimensions": [
-                                            "campaign_id",
-                                            "campaign_name"
-                                        ],
-                                        "metrics": [
-                                            "impressions",
-                                            "clicks",
-                                            "spend"
-                                        ]
-                                    }
-                                },
-                                "filtered": {
-                                    "summary": "Filtered query",
-                                    "value": {
-                                        "platform": "facebook-ads",
-                                        "accounts": [
-                                            {
-                                                "id": "act_111",
-                                                "source_id": "1"
-                                            }
-                                        ],
-                                        "date": "LAST_7_DAYS",
-                                        "fields": [
-                                            "campaign_name",
-                                            "clicks",
-                                            "spend"
-                                        ],
-                                        "filters": [
-                                            {
-                                                "field": "spend",
-                                                "type": "greater_than",
-                                                "value": 100
-                                            },
-                                            {
-                                                "field": "campaign_name",
-                                                "type": "contains_ignore_case",
-                                                "value": "france"
-                                            }
-                                        ]
-                                    }
-                                },
-                                "options": {
-                                    "summary": "Platform options",
-                                    "value": {
-                                        "platform": "facebook-ads",
-                                        "accounts": [
-                                            {
-                                                "id": "act_111",
-                                                "source_id": "1"
-                                            }
-                                        ],
-                                        "date": "LAST_7_DAYS",
-                                        "fields": [
-                                            "campaign_name",
-                                            "clicks",
-                                            "spend"
-                                        ],
-                                        "options": {
-                                            "attribution_window": [
-                                                "7d_click",
-                                                "1d_view"
-                                            ],
-                                            "use_account_attribution_setting": false
-                                        }
-                                    }
-                                },
-                                "csv": {
-                                    "summary": "CSV export",
-                                    "value": {
-                                        "platform": "facebook-ads",
-                                        "accounts": [
-                                            {
-                                                "id": "act_111",
-                                                "source_id": "1"
-                                            }
-                                        ],
-                                        "date": "LAST_7_DAYS",
-                                        "fields": [
-                                            "campaign_name",
-                                            "clicks",
-                                            "spend"
-                                        ],
-                                        "format": "csv"
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "x-catchr-cli": {
-                    "command": "query"
-                }
-            }
-        },
         "/sources": {
             "get": {
                 "operationId": "listSources",
@@ -3843,6 +4445,181 @@
                     },
                     "pagination": {
                         "$ref": "#/components/schemas/FieldPagination"
+                    }
+                }
+            },
+            "UnifiedField": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "kind",
+                    "type",
+                    "aggregation"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "Public field ID accepted by unified query fields and filters.",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "description": "A dimension groups rows. A metric is aggregated within each group.",
+                        "type": "string",
+                        "enum": [
+                            "dimension",
+                            "metric"
+                        ]
+                    },
+                    "type": {
+                        "description": "Public scalar type of this field.",
+                        "type": "string"
+                    },
+                    "aggregation": {
+                        "description": "Aggregation applied to the metric, or null for a dimension.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "UnifiedFieldList": {
+                "type": "object",
+                "required": [
+                    "category",
+                    "fields"
+                ],
+                "properties": {
+                    "category": {
+                        "description": "Common reporting category inferred from the selected source connections.",
+                        "type": "string"
+                    },
+                    "fields": {
+                        "description": "Unified fields with effective mappings for every selected account.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UnifiedField"
+                        }
+                    }
+                }
+            },
+            "UnifiedFields": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "accounts"
+                ],
+                "properties": {
+                    "accounts": {
+                        "description": "Accessible active account and source pairs from GET /accounts. All accounts must share one reporting category. The source determines each platform.",
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QueryAccount"
+                        }
+                    }
+                }
+            },
+            "UnifiedQuery": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "accounts",
+                    "fields"
+                ],
+                "properties": {
+                    "accounts": {
+                        "description": "Accessible active account and source pairs from GET /accounts. All accounts must share one reporting category. The source determines each platform.",
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QueryAccount"
+                        }
+                    },
+                    "fields": {
+                        "description": "Ordered public unified field IDs, such as cost_per_click. Dimensions define the grouping. Without dimensions, return one aggregate. Use POST /unified/fields to discover compatible IDs.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                    },
+                    "format": {
+                        "description": "Return a JSON array by default, or UTF-8 CSV with a header row. Empty results return an empty array or the CSV header alone.",
+                        "type": "string",
+                        "enum": [
+                            "json",
+                            "csv"
+                        ],
+                        "default": "json"
+                    },
+                    "filters": {
+                        "description": "All filters must match (logical AND). Direct field filters apply before aggregation. Calculated ratios are filtered after aggregation. Filtered fields can be absent from the output.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QueryFilter"
+                        }
+                    },
+                    "date": {
+                        "description": "Date preset. CUSTOM requires start_date. SINCE accepts since or start_date. LAST_X presets use offset_time.",
+                        "type": "string",
+                        "enum": [
+                            "TODAY",
+                            "YESTERDAY",
+                            "LAST_7_DAYS",
+                            "LAST_14_DAYS",
+                            "LAST_28_DAYS",
+                            "LAST_90_DAYS",
+                            "THIS_WEEK_START_SUNDAY",
+                            "LAST_WEEK_START_SUNDAY",
+                            "THIS_WEEK_START_MONDAY",
+                            "LAST_WEEK_START_MONDAY",
+                            "THIS_MONTH",
+                            "LAST_MONTH",
+                            "LAST_X_MONTH",
+                            "LAST_X_WEEK",
+                            "LAST_X_DAY",
+                            "LAST_X_YEAR",
+                            "THIS_QUARTER",
+                            "LAST_QUARTER",
+                            "THIS_YEAR",
+                            "LAST_YEAR",
+                            "LAST_365_DAYS",
+                            "CUSTOM",
+                            "SINCE"
+                        ],
+                        "default": "CUSTOM"
+                    },
+                    "start_date": {
+                        "description": "Inclusive start in YYYY-MM-DD. Required when date is CUSTOM or omitted. Also accepted as the fallback for SINCE.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "end_date": {
+                        "description": "Inclusive end for CUSTOM in YYYY-MM-DD. Defaults to today. Cannot precede start_date. Future dates are capped at today.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "since": {
+                        "description": "Inclusive first day for SINCE in YYYY-MM-DD. Takes precedence over start_date. The range ends today.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "include_current_date": {
+                        "description": "Extend supported historical periods through today without moving the start. LAST_7_DAYS can cover eight dates when true.",
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "offset_time": {
+                        "description": "Number of days, weeks, months or years for LAST_X presets. For 30 preceding days use LAST_X_DAY with 30.",
+                        "type": "integer",
+                        "default": 1
                     }
                 }
             },

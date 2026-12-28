@@ -1,0 +1,9 @@
+{
+  "accounts": [
+    {"id": "1234567890", "source_id": "2"},
+    {"id": "act_111", "source_id": "1"}
+  ],
+  "date": "LAST_7_DAYS",
+  "fields": ["cost_per_click"],
+  "format": "json"
+}

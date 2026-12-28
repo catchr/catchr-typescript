@@ -19,7 +19,6 @@ import { mapValues } from '../runtime';
  * @interface QueryFilter
  */
 export interface QueryFilter {
-    [key: string]: any | any;
     /**
      * Connector field ID to evaluate. Filter-only fields are omitted from the result.
      * @type {string}
@@ -79,7 +78,6 @@ export function QueryFilterFromJSONTyped(json: any, ignoreDiscriminator: boolean
     }
     return {
 
-
         'field': json['field'],
         'type': json['type'],
         'value': json['value'] == null ? undefined : json['value'],
@@ -96,7 +94,6 @@ export function QueryFilterToJSONTyped(value?: QueryFilter | null, ignoreDiscrim
     }
 
     return {
-
 
         'field': value['field'],
         'type': value['type'],

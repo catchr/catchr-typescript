@@ -1,0 +1,6 @@
+{
+  "accounts": [
+    {"id": "1234567890", "source_id": "2"},
+    {"id": "act_111", "source_id": "1"}
+  ]
+}

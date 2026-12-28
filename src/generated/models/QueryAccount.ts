@@ -19,7 +19,6 @@ import { mapValues } from '../runtime';
  * @interface QueryAccount
  */
 export interface QueryAccount {
-    [key: string]: any | any;
     /**
      * External account ID from GET /accounts. Preserve any prefix and leading zeros.
      * @type {string}
@@ -53,7 +52,6 @@ export function QueryAccountFromJSONTyped(json: any, ignoreDiscriminator: boolea
     }
     return {
 
-
         'id': json['id'],
         'sourceId': json['source_id'],
     };
@@ -69,7 +67,6 @@ export function QueryAccountToJSONTyped(value?: QueryAccount | null, ignoreDiscr
     }
 
     return {
-
 
         'id': value['id'],
         'source_id': value['sourceId'],

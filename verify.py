@@ -1,4 +1,4 @@
-"""Build the package, then check successful authentication and rejection."""
+"""Build the package, then verify native and Unified calls and authentication."""
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlsplit, parse_qs, unquote
 import json
@@ -59,25 +59,57 @@ RESPONSES.update({
 QUERY = json.loads((ROOT / 'query.json').read_text())
 QUERY_ROWS = [{'campaign_name': 'Paris, France', 'clicks': 12}]
 QUERY_CSV = 'campaign_name,clicks\n"Paris, France",12\n'
+UNIFIED_QUERY = json.loads((ROOT / 'unified-query.json').read_text())
+UNIFIED_SELECTION = json.loads((ROOT / 'unified-fields.json').read_text())
+UNIFIED_ROWS = [{'cost_per_click': 1.5}]
+UNIFIED_CSV = 'cost_per_click\n1.5\n'
+UNIFIED_FIELDS = {
+    'category': 'ads',
+    'fields': [
+        {'id': 'platform', 'kind': 'dimension', 'type': 'text', 'aggregation': None},
+        {'id': 'clicks', 'kind': 'metric', 'type': 'number', 'aggregation': 'sum'},
+        {'id': 'cost_per_click', 'kind': 'metric', 'type': 'number', 'aggregation': 'ratio_of_sums'},
+    ],
+}
 
 
 class Fixture(BaseHTTPRequestHandler):
     def do_POST(self):
-        if self.path != '/v1/query' or self.headers.get_content_type() != 'application/json':
+        if self.path not in ('/v1/query', '/v1/unified/query', '/v1/unified/fields') or self.headers.get_content_type() != 'application/json':
             return self.send_error(400)
-        body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
         if self.headers.get('Authorization') != 'Bearer ' + KEY:
             return self.send_error(401)
-        fmt = body.get('format')
+        try:
+            body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        except (json.JSONDecodeError, KeyError, ValueError):
+            return self.send_error(400)
+        if not isinstance(body, dict):
+            return self.send_error(400)
+        if self.path == '/v1/unified/fields':
+            if body != UNIFIED_SELECTION:
+                return self.send_error(400)
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Cache-Control', 'private, no-store')
+            self.end_headers()
+            self.wfile.write(json.dumps(UNIFIED_FIELDS).encode())
+            return
+        fmt = body.get('format', 'json')
         for name, default in [('offset_time', 1), ('include_current_date', False)]:
             if name in body and body[name] == default:
                 del body[name]
-        if fmt not in ('json', 'csv') or body != {**QUERY, 'format': fmt}:
+        unified = self.path == '/v1/unified/query'
+        if unified and body.get('filters') == []:
+            del body['filters']
+        expected = UNIFIED_QUERY if unified else QUERY
+        if fmt not in ('json', 'csv') or {**body, 'format': fmt} != {**expected, 'format': fmt}:
             return self.send_error(400)
         self.send_response(200)
         self.send_header('Content-Type', 'text/csv; charset=UTF-8' if fmt == 'csv' else 'application/json')
+        self.send_header('Cache-Control', 'private, no-store')
         self.end_headers()
-        self.wfile.write((QUERY_CSV if fmt == 'csv' else json.dumps(QUERY_ROWS)).encode())
+        rows, csv = (UNIFIED_ROWS, UNIFIED_CSV) if unified else (QUERY_ROWS, QUERY_CSV)
+        self.wfile.write((csv if fmt == 'csv' else json.dumps(rows)).encode())
 
     def do_GET(self):
         # Match the gateway: a problem-only Accept header cannot serve a JSON list.
@@ -143,8 +175,8 @@ def build():
 
 
 def test(command, url, *, fixture=False):
-    def call(args, key=KEY):
-        result = subprocess.run(args, capture_output=True, text=True, timeout=120,
+    def call(args, key=KEY, *, body=None):
+        result = subprocess.run(args, capture_output=True, text=True, timeout=120, input=body,
                                 env=dict(os.environ, CATCHR_API_KEY=key, CATCHR_BASE_URL=url))
         if key in result.stdout + result.stderr:
             raise RuntimeError('Client exposed its API key')
@@ -208,8 +240,10 @@ def test(command, url, *, fixture=False):
         if result.returncode:
             raise RuntimeError(name + ' ' + result.stderr)
         payload = json.loads(result.stdout)
-        if name in ('query_json', 'query_csv'):
-            expected = QUERY_CSV if name == 'query_csv' else QUERY_ROWS
+        if name in ('query_json', 'query_csv', 'unified_query_json', 'unified_query_csv'):
+            unified = name.startswith('unified_')
+            csv = name.endswith('_csv')
+            expected = (UNIFIED_CSV if csv else UNIFIED_ROWS) if unified else (QUERY_CSV if csv else QUERY_ROWS)
             if payload != expected:
                 raise RuntimeError(f'{name} returned unexpected data')
             denied = call([command[0], *args] if cli else [*command, name], 'invalid-test-key')
@@ -218,8 +252,35 @@ def test(command, url, *, fixture=False):
             if cli:
                 raw = call([command[0], *args])
                 quiet = call([command[0], *args, '--quiet'])
-                if raw.returncode or quiet.returncode or quiet.stdout or (raw.stdout if name == 'query_csv' else json.loads(raw.stdout)) != expected:
+                if raw.returncode or quiet.returncode or quiet.stdout or (raw.stdout if csv else json.loads(raw.stdout)) != expected:
                     raise RuntimeError(f'{name} invalid CLI output')
+                if unified:
+                    stdin = list(args)
+                    stdin[stdin.index('--body') + 1] = '-'
+                    body = {**UNIFIED_QUERY, 'format': 'csv' if csv else 'json'}
+                    piped = call([command[0], *stdin, '--json'], body=json.dumps(body))
+                    if piped.returncode or json.loads(piped.stdout) != expected:
+                        raise RuntimeError(f'{name} invalid CLI standard input')
+            continue
+        if name == 'unified_fields':
+            fields = {field['id']: field for field in payload['fields']}
+            if payload['category'] != 'ads':
+                raise RuntimeError('Unexpected unified category')
+            for expected in UNIFIED_FIELDS['fields']:
+                field = fields.get(expected['id'], {})
+                if any(field.get(key) != value for key, value in expected.items()):
+                    raise RuntimeError('Unexpected unified field metadata for ' + expected['id'])
+            denied = call([command[0], *args] if cli else [*command, name], 'invalid-test-key')
+            if not denied.returncode or '401' not in denied.stderr or denied.stdout:
+                raise RuntimeError('Unified fields expected HTTP 401')
+            if cli:
+                human = call([command[0], *args])
+                quiet = call([command[0], *args, '--quiet'])
+                stdin = list(args)
+                stdin[stdin.index('--body') + 1] = '-'
+                piped = call([command[0], *stdin, '--json'], body=json.dumps(UNIFIED_SELECTION))
+                if human.returncode or not human.stdout or quiet.returncode or quiet.stdout or piped.returncode or json.loads(piped.stdout) != payload:
+                    raise RuntimeError('Invalid unified fields CLI display or standard input')
             continue
         if name in ('fieldOptions', 'integerOption'):
             options = {o['id']: o for o in payload['options']}
@@ -268,4 +329,4 @@ if __name__ == '__main__':
         test(command, f'http://127.0.0.1:{server.server_port}/v1', fixture=True)
         server.shutdown()
     if '--kong' in sys.argv:
-        test(command, 'http://127.0.0.1:8000/v1')
+        test(command, os.getenv('CATCHR_KONG_BASE_URL', 'http://127.0.0.1:8000/v1'))
