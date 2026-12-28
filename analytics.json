@@ -1,0 +1,17 @@
+{
+  "create": {
+    "platform": "google-my-business",
+    "field_id": "double_views",
+    "name": "Double views",
+    "type": "metric",
+    "formula": "SUM($views_maps) * 2"
+  },
+  "query": {
+    "platform": "google-my-business",
+    "accounts": [{"id": "987654321-333", "source_id": "1"}],
+    "start_date": "2023-01-01",
+    "end_date": "2023-01-07",
+    "date": "CUSTOM",
+    "fields": ["account/name", "catchr_custom_field_double_views"]
+  }
+}

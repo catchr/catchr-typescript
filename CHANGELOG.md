@@ -2,6 +2,12 @@
 
 See GitHub Releases for published versions.
 
+## 1.0.0
+
+- Move POST /v1/query to POST /v1/analytics/query. The old route has been removed.
+- Use catchr analytics query in place of catchr query.
+- Add Analytics custom field operations. These return HTTP 501 until implementation is available.
+
 ## 0.1.0
 
 - Check workspace identity and usage limits.

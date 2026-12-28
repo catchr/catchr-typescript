@@ -73,9 +73,53 @@ UNIFIED_FIELDS = {
 }
 
 
+FIELDS = {}
+for path, operations in json.loads((ROOT / 'openapi.json').read_text())['paths'].items():
+    if path.startswith('/analytics/custom-fields'):
+        for method, operation in operations.items():
+            FIELDS[method.upper(), '/v1' + path.replace('{id}', 'cf_123')] = operation
+FIELD_CASES = {op['operationId']: op for op in FIELDS.values()}
+
+
+def success(op):
+    return next((int(code), response.get('content', {}).get('application/json', {}).get('example'))
+                for code, response in op['responses'].items() if code.startswith('2'))
+
+
 class Fixture(BaseHTTPRequestHandler):
+    def field(self):
+        path = urlsplit(self.path)
+        op = FIELDS.get((self.command, path.path))
+        if not op:
+            return self.send_error(404)
+        if self.headers.get('Authorization') != 'Bearer ' + KEY:
+            return self.send_error(401)
+        query = {}
+        for param in op.get('parameters', []):
+            if param['in'] == 'header' and self.headers.get(param['name']) != param['example']:
+                return self.send_error(400)
+            if param['in'] == 'query' and 'example' in param:
+                query[param['name']] = [str(param['example'])]
+        if query != parse_qs(path.query):
+            return self.send_error(400)
+        if 'requestBody' in op:
+            media = op['requestBody']['content']['application/json']
+            expected = [media['example']] if 'example' in media else [e['value'] for e in media['examples'].values()]
+            if self.headers.get_content_type() != 'application/json' or json.loads(self.rfile.read(int(self.headers['Content-Length']))) not in expected:
+                return self.send_error(422)
+        status, example = success(op)
+        self.send_response(status)
+        self.send_header('Content-Type', 'application/json')
+        self.end_headers()
+        if status != 204:
+            self.wfile.write(json.dumps(example).encode())
+
+    do_PUT = do_DELETE = field
+
     def do_POST(self):
-        if self.path not in ('/v1/query', '/v1/unified/query', '/v1/unified/fields') or self.headers.get_content_type() != 'application/json':
+        if self.path.startswith('/v1/analytics/custom-fields'):
+            return self.field()
+        if self.path not in ('/v1/analytics/query', '/v1/unified/query', '/v1/unified/fields') or self.headers.get_content_type() != 'application/json':
             return self.send_error(400)
         if self.headers.get('Authorization') != 'Bearer ' + KEY:
             return self.send_error(401)
@@ -112,6 +156,8 @@ class Fixture(BaseHTTPRequestHandler):
         self.wfile.write((csv if fmt == 'csv' else json.dumps(rows)).encode())
 
     def do_GET(self):
+        if self.path.startswith('/v1/analytics/custom-fields'):
+            return self.field()
         # Match the gateway: a problem-only Accept header cannot serve a JSON list.
         accepts = {part.split(';')[0].strip() for part in self.headers.get('Accept', '*/*').split(',')}
         if not accepts.intersection({'*/*', 'application/*', 'application/json'}):
@@ -232,7 +278,19 @@ def test(command, url, *, fixture=False):
     for name, args in json.loads(Path('examples.json').read_text()).items():
         if not fixture and name in ('sourceFields', 'sourceField'):
             continue  # Synthetic IDs only exist on the fixture server.
-        result = call([command[0], *args, '--json'] if cli else [*command, name])
+        op_id = name.split('_', 1)[0]
+        stdin = None
+        if cli and op_id in FIELD_CASES and '--body' in args:
+            index = args.index('--body') + 1
+            stdin, args[index] = args[index], '-'
+        result = call([command[0], *args, '--json'] if cli else [*command, name], body=stdin)
+        if op_id in FIELD_CASES:
+            if fixture:
+                if result.returncode or json.loads(result.stdout) != success(FIELD_CASES[op_id])[1]:
+                    raise RuntimeError(name + ' unexpected response ' + result.stderr)
+            elif not result.returncode or '403' not in result.stderr:
+                raise RuntimeError(name + ' expected a plan denial for the smoke company')
+            continue
         if name == 'getConnectorAction':
             if not result.returncode or '404' not in result.stderr:
                 raise RuntimeError(f'{name} expected 404, got {result.stderr}')
@@ -330,3 +388,6 @@ if __name__ == '__main__':
         server.shutdown()
     if '--kong' in sys.argv:
         test(command, os.getenv('CATCHR_KONG_BASE_URL', 'http://127.0.0.1:8000/v1'))
+    if '--analytics-kong' in sys.argv:
+        from verify_analytics import exercise
+        exercise(command, FIELD_CASES)

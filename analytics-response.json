@@ -1,0 +1,9 @@
+{
+  "application/json": [
+    {
+      "account/name": "Test Account",
+      "catchr_custom_field_double_views": 1020
+    }
+  ],
+  "text/csv": "account/name,catchr_custom_field_double_views\n\"Test Account\",1020\n"
+}

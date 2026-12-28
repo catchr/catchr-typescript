@@ -4,7 +4,7 @@ const client = new Catchr({
   baseUrl: process.env.CATCHR_BASE_URL,
 });
 
-client.query(QueryFromJSON(require('../query.json')))
+client.analytics.query(QueryFromJSON(require('../query.json')))
   .then(rows => console.log(JSON.stringify(rows)))
   .catch(error => {
     console.error('Query failed', error.response?.status ?? error.name);

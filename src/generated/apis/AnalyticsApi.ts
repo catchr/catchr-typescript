@@ -130,7 +130,7 @@ export class AnalyticsApi extends runtime.BaseAPI {
             }
         }
 
-        let urlPath = `/query`;
+        let urlPath = `/analytics/query`;
 
         const response = await this.request({
             path: urlPath,

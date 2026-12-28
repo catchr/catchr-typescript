@@ -91,6 +91,176 @@
     "shopify",
     "customer/city"
   ],
+  "listCustomFields": [
+    "analytics",
+    "custom-fields",
+    "list",
+    "--search",
+    "campagne",
+    "--type",
+    "dimension",
+    "--archived",
+    "false",
+    "--limit",
+    "25"
+  ],
+  "createCustomField_formula": [
+    "analytics",
+    "custom-fields",
+    "create",
+    "--body",
+    "{\"name\":\"Type de campagne\",\"field_id\":\"campaign_type\",\"type\":\"dimension\",\"platform\":\"google-ads\",\"formula\":\"CASE WHEN CONTAINS($CampaignName, \\\"BRAND\\\") THEN \\\"Marque\\\" ELSE \\\"Acquisition\\\" END\"}",
+    "--idempotency-key",
+    "campaign-type-demo-01"
+  ],
+  "createCustomField": [
+    "analytics",
+    "custom-fields",
+    "create",
+    "--body",
+    "{\"name\":\"Type de campagne\",\"field_id\":\"campaign_type\",\"type\":\"dimension\",\"platform\":\"google-ads\",\"ast\":{\"type\":\"case\",\"when\":[{\"condition\":{\"type\":\"function_call\",\"name\":\"CONTAINS\",\"arguments\":[{\"type\":\"field_ref\",\"field_id\":\"CampaignName\"},{\"type\":\"string_literal\",\"value\":\"BRAND\"}]},\"result\":{\"type\":\"string_literal\",\"value\":\"Marque\"}}],\"else\":{\"type\":\"string_literal\",\"value\":\"Acquisition\"}}}",
+    "--idempotency-key",
+    "campaign-type-demo-01"
+  ],
+  "createCustomField_definition": [
+    "analytics",
+    "custom-fields",
+    "create",
+    "--body",
+    "{\"definition\":{\"format_version\":1,\"field_id\":\"campaign_type\",\"name\":\"Type de campagne\",\"description\":null,\"type\":\"dimension\",\"computation_phase\":\"pre_aggregation\",\"is_active\":true,\"expressions\":[{\"scope\":{\"kind\":\"source\",\"platform\":\"google-ads\"},\"ast\":{\"type\":\"case\",\"when\":[{\"condition\":{\"type\":\"function_call\",\"name\":\"CONTAINS\",\"arguments\":[{\"type\":\"field_ref\",\"field_id\":\"CampaignName\"},{\"type\":\"string_literal\",\"value\":\"BRAND\"}]},\"result\":{\"type\":\"string_literal\",\"value\":\"Marque\"}}],\"else\":{\"type\":\"string_literal\",\"value\":\"Acquisition\"}}}],\"fallback\":{\"type\":\"null_literal\"}}}",
+    "--idempotency-key",
+    "campaign-type-demo-01"
+  ],
+  "formatExpression": [
+    "analytics",
+    "custom-fields",
+    "expressions",
+    "format",
+    "--body",
+    "{\"context\":{\"platform\":\"google-ads\"},\"ast\":{\"type\":\"case\",\"when\":[{\"condition\":{\"type\":\"function_call\",\"name\":\"CONTAINS\",\"arguments\":[{\"type\":\"field_ref\",\"field_id\":\"CampaignName\"},{\"type\":\"string_literal\",\"value\":\"BRAND\"}]},\"result\":{\"type\":\"string_literal\",\"value\":\"Marque\"}}],\"else\":{\"type\":\"string_literal\",\"value\":\"Acquisition\"}}}"
+  ],
+  "parseExpression": [
+    "analytics",
+    "custom-fields",
+    "expressions",
+    "parse",
+    "--body",
+    "{\"context\":{\"platform\":\"google-ads\"},\"formula\":\"CASE WHEN CONTAINS($CampaignName, \\\"BRAND\\\") THEN \\\"Marque\\\" ELSE \\\"Acquisition\\\" END\"}"
+  ],
+  "previewExpression_formula": [
+    "analytics",
+    "custom-fields",
+    "expressions",
+    "preview",
+    "--body",
+    "{\"platform\":\"google-ads\",\"source_id\":\"42\",\"account_id\":\"123\",\"start_date\":\"2026-03-01\",\"end_date\":\"2026-03-02\",\"formula\":\"CASE WHEN CONTAINS($CampaignName, \\\"BRAND\\\") THEN \\\"Marque\\\" ELSE \\\"Acquisition\\\" END\"}"
+  ],
+  "previewExpression": [
+    "analytics",
+    "custom-fields",
+    "expressions",
+    "preview",
+    "--body",
+    "{\"platform\":\"google-ads\",\"source_id\":\"42\",\"account_id\":\"123\",\"start_date\":\"2026-03-01\",\"end_date\":\"2026-03-02\",\"ast\":{\"type\":\"case\",\"when\":[{\"condition\":{\"type\":\"function_call\",\"name\":\"CONTAINS\",\"arguments\":[{\"type\":\"field_ref\",\"field_id\":\"CampaignName\"},{\"type\":\"string_literal\",\"value\":\"BRAND\"}]},\"result\":{\"type\":\"string_literal\",\"value\":\"Marque\"}}],\"else\":{\"type\":\"string_literal\",\"value\":\"Acquisition\"}}}"
+  ],
+  "previewExpression_definition": [
+    "analytics",
+    "custom-fields",
+    "expressions",
+    "preview",
+    "--body",
+    "{\"context\":{\"platform\":\"google-ads\",\"source_id\":\"42\",\"account_id\":\"123\"},\"definition\":{\"format_version\":1,\"field_id\":\"campaign_type\",\"name\":\"Type de campagne\",\"description\":null,\"type\":\"dimension\",\"computation_phase\":\"pre_aggregation\",\"is_active\":true,\"expressions\":[{\"scope\":{\"kind\":\"source\",\"platform\":\"google-ads\"},\"ast\":{\"type\":\"case\",\"when\":[{\"condition\":{\"type\":\"function_call\",\"name\":\"CONTAINS\",\"arguments\":[{\"type\":\"field_ref\",\"field_id\":\"CampaignName\"},{\"type\":\"string_literal\",\"value\":\"BRAND\"}]},\"result\":{\"type\":\"string_literal\",\"value\":\"Marque\"}}],\"else\":{\"type\":\"string_literal\",\"value\":\"Acquisition\"}}}],\"fallback\":{\"type\":\"null_literal\"}},\"sample\":{\"start_date\":\"2026-03-01\",\"end_date\":\"2026-03-02\",\"limit\":10,\"group_by\":[{\"type\":\"field_ref\",\"field_id\":\"CampaignName\"}]}}"
+  ],
+  "validateExpression_formula": [
+    "analytics",
+    "custom-fields",
+    "expressions",
+    "validate",
+    "--body",
+    "{\"platform\":\"google-ads\",\"formula\":\"CASE WHEN CONTAINS($CampaignName, \\\"BRAND\\\") THEN \\\"Marque\\\" ELSE \\\"Acquisition\\\" END\"}"
+  ],
+  "validateExpression": [
+    "analytics",
+    "custom-fields",
+    "expressions",
+    "validate",
+    "--body",
+    "{\"platform\":\"google-ads\",\"ast\":{\"type\":\"case\",\"when\":[{\"condition\":{\"type\":\"function_call\",\"name\":\"CONTAINS\",\"arguments\":[{\"type\":\"field_ref\",\"field_id\":\"CampaignName\"},{\"type\":\"string_literal\",\"value\":\"BRAND\"}]},\"result\":{\"type\":\"string_literal\",\"value\":\"Marque\"}}],\"else\":{\"type\":\"string_literal\",\"value\":\"Acquisition\"}}}"
+  ],
+  "validateExpression_definition": [
+    "analytics",
+    "custom-fields",
+    "expressions",
+    "validate",
+    "--body",
+    "{\"context\":{\"platform\":\"google-ads\"},\"definition\":{\"format_version\":1,\"field_id\":\"campaign_type\",\"name\":\"Type de campagne\",\"description\":null,\"type\":\"dimension\",\"computation_phase\":\"pre_aggregation\",\"is_active\":true,\"expressions\":[{\"scope\":{\"kind\":\"source\",\"platform\":\"google-ads\"},\"ast\":{\"type\":\"case\",\"when\":[{\"condition\":{\"type\":\"function_call\",\"name\":\"CONTAINS\",\"arguments\":[{\"type\":\"field_ref\",\"field_id\":\"CampaignName\"},{\"type\":\"string_literal\",\"value\":\"BRAND\"}]},\"result\":{\"type\":\"string_literal\",\"value\":\"Marque\"}}],\"else\":{\"type\":\"string_literal\",\"value\":\"Acquisition\"}}}],\"fallback\":{\"type\":\"null_literal\"}}}"
+  ],
+  "listCustomFieldFunctions": [
+    "analytics",
+    "custom-fields",
+    "functions",
+    "list"
+  ],
+  "getCustomField": [
+    "analytics",
+    "custom-fields",
+    "get",
+    "cf_123"
+  ],
+  "updateCustomField_formula": [
+    "analytics",
+    "custom-fields",
+    "update",
+    "cf_123",
+    "--body",
+    "{\"expected_revision\":1,\"name\":\"Cat\u00e9gorie de campagne\",\"field_id\":\"campaign_type\",\"type\":\"dimension\",\"platform\":\"google-ads\",\"formula\":\"CASE WHEN CONTAINS($CampaignName, \\\"BRAND\\\") THEN \\\"Marque\\\" ELSE \\\"Acquisition\\\" END\"}"
+  ],
+  "updateCustomField": [
+    "analytics",
+    "custom-fields",
+    "update",
+    "cf_123",
+    "--body",
+    "{\"expected_revision\":1,\"name\":\"Cat\u00e9gorie de campagne\",\"field_id\":\"campaign_type\",\"type\":\"dimension\",\"platform\":\"google-ads\",\"ast\":{\"type\":\"case\",\"when\":[{\"condition\":{\"type\":\"function_call\",\"name\":\"CONTAINS\",\"arguments\":[{\"type\":\"field_ref\",\"field_id\":\"CampaignName\"},{\"type\":\"string_literal\",\"value\":\"BRAND\"}]},\"result\":{\"type\":\"string_literal\",\"value\":\"Marque\"}}],\"else\":{\"type\":\"string_literal\",\"value\":\"Acquisition\"}}}"
+  ],
+  "updateCustomField_definition": [
+    "analytics",
+    "custom-fields",
+    "update",
+    "cf_123",
+    "--body",
+    "{\"expected_revision\":1,\"definition\":{\"format_version\":1,\"field_id\":\"campaign_type\",\"name\":\"Cat\u00e9gorie de campagne\",\"description\":null,\"type\":\"dimension\",\"computation_phase\":\"pre_aggregation\",\"is_active\":true,\"expressions\":[{\"scope\":{\"kind\":\"source\",\"platform\":\"google-ads\"},\"ast\":{\"type\":\"case\",\"when\":[{\"condition\":{\"type\":\"function_call\",\"name\":\"CONTAINS\",\"arguments\":[{\"type\":\"field_ref\",\"field_id\":\"CampaignName\"},{\"type\":\"string_literal\",\"value\":\"BRAND\"}]},\"result\":{\"type\":\"string_literal\",\"value\":\"Marque\"}}],\"else\":{\"type\":\"string_literal\",\"value\":\"Acquisition\"}}}],\"fallback\":{\"type\":\"null_literal\"}}}"
+  ],
+  "deleteCustomField": [
+    "analytics",
+    "custom-fields",
+    "delete",
+    "cf_123",
+    "--if-match",
+    "\"3\""
+  ],
+  "archiveCustomField": [
+    "analytics",
+    "custom-fields",
+    "archive",
+    "cf_123",
+    "--body",
+    "{\"expected_revision\":2}"
+  ],
+  "getCustomFieldDependencies": [
+    "analytics",
+    "custom-fields",
+    "dependencies",
+    "cf_123"
+  ],
+  "unarchiveCustomField": [
+    "analytics",
+    "custom-fields",
+    "unarchive",
+    "cf_123",
+    "--body",
+    "{\"expected_revision\":3}"
+  ],
   "listDestinations": [
     "destinations",
     "list",

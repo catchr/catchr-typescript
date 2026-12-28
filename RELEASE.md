@@ -1,6 +1,5 @@
-## 0.1.0
+## 1.0.0
 
-- Check workspace identity and usage limits.
-- Discover connector fields and list sources, accounts and destinations.
-- Query campaign performance as JSON or CSV.
-- Run a campaign example against a local test server with `python3 verify.py`.
+- Move POST /v1/query to POST /v1/analytics/query. The old route has been removed.
+- Use catchr analytics query in place of catchr query.
+- Add Analytics custom field operations. These return HTTP 501 until implementation is available.
