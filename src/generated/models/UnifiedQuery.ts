@@ -34,6 +34,7 @@ import {
  * @interface UnifiedQuery
  */
 export interface UnifiedQuery {
+    [key: string]: any | any;
     /**
      * Accessible active account and source pairs from GET /accounts. All accounts must share one reporting category. The source determines each platform.
      * @type {Array<QueryAccount>}
@@ -156,6 +157,7 @@ export function UnifiedQueryFromJSONTyped(json: any, ignoreDiscriminator: boolea
     }
     return {
 
+
         'accounts': ((json['accounts'] as Array<any>).map(QueryAccountFromJSON)),
         'fields': new Set(json['fields']),
         'format': json['format'] == null ? undefined : json['format'],
@@ -179,6 +181,7 @@ export function UnifiedQueryToJSONTyped(value?: UnifiedQuery | null, ignoreDiscr
     }
 
     return {
+
 
         'accounts': ((value['accounts'] as Array<any>).map(QueryAccountToJSON)),
         'fields': Array.from(value['fields'] as Set<any>),

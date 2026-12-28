@@ -51,6 +51,54 @@ export interface ActionDefinition {
      * @memberof ActionDefinition
      */
     parameters: Array<ConnectorOption>;
+    /**
+     *
+     * @type {string}
+     * @memberof ActionDefinition
+     */
+    platform: string;
+    /**
+     *
+     * @type {number}
+     * @memberof ActionDefinition
+     */
+    version: number;
+    /**
+     *
+     * @type {string}
+     * @memberof ActionDefinition
+     */
+    kind: string;
+    /**
+     *
+     * @type {string}
+     * @memberof ActionDefinition
+     */
+    path: string;
+    /**
+     *
+     * @type {string}
+     * @memberof ActionDefinition
+     */
+    command: string;
+    /**
+     *
+     * @type {{ [key: string]: any; }}
+     * @memberof ActionDefinition
+     */
+    capabilities: { [key: string]: any; };
+    /**
+     *
+     * @type {{ [key: string]: any; }}
+     * @memberof ActionDefinition
+     */
+    inputSchema: { [key: string]: any; };
+    /**
+     *
+     * @type {{ [key: string]: any; }}
+     * @memberof ActionDefinition
+     */
+    resultSchema: { [key: string]: any; };
 }
 
 /**
@@ -61,6 +109,14 @@ export function instanceOfActionDefinition(value: object): value is ActionDefini
     if (!('name' in value) || value['name'] === undefined) return false;
     if (!('description' in value) || value['description'] === undefined) return false;
     if (!('parameters' in value) || value['parameters'] === undefined) return false;
+    if (!('platform' in value) || value['platform'] === undefined) return false;
+    if (!('version' in value) || value['version'] === undefined) return false;
+    if (!('kind' in value) || value['kind'] === undefined) return false;
+    if (!('path' in value) || value['path'] === undefined) return false;
+    if (!('command' in value) || value['command'] === undefined) return false;
+    if (!('capabilities' in value) || value['capabilities'] === undefined) return false;
+    if (!('inputSchema' in value) || value['inputSchema'] === undefined) return false;
+    if (!('resultSchema' in value) || value['resultSchema'] === undefined) return false;
     return true;
 }
 
@@ -78,6 +134,14 @@ export function ActionDefinitionFromJSONTyped(json: any, ignoreDiscriminator: bo
         'name': json['name'],
         'description': json['description'],
         'parameters': ((json['parameters'] as Array<any>).map(ConnectorOptionFromJSON)),
+        'platform': json['platform'],
+        'version': json['version'],
+        'kind': json['kind'],
+        'path': json['path'],
+        'command': json['command'],
+        'capabilities': json['capabilities'],
+        'inputSchema': json['input_schema'],
+        'resultSchema': json['result_schema'],
     };
 }
 
@@ -96,5 +160,13 @@ export function ActionDefinitionToJSONTyped(value?: ActionDefinition | null, ign
         'name': value['name'],
         'description': value['description'],
         'parameters': ((value['parameters'] as Array<any>).map(ConnectorOptionToJSON)),
+        'platform': value['platform'],
+        'version': value['version'],
+        'kind': value['kind'],
+        'path': value['path'],
+        'command': value['command'],
+        'capabilities': value['capabilities'],
+        'input_schema': value['inputSchema'],
+        'result_schema': value['resultSchema'],
     };
 }

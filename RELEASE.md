@@ -1,5 +1,5 @@
-## 1.0.0
+## 1.1.0
 
-- Move POST /v1/query to POST /v1/analytics/query. The old route has been removed.
-- Use catchr analytics query in place of catchr query.
-- Add Analytics custom field operations. These return HTTP 501 until implementation is available.
+- Discover the actions, input schemas and connector options available for an advertising platform.
+- List campaigns and preview, confirm or inspect a change across one or more accounts.
+- Create paused campaigns and ads on supported connectors and check provider IDs per target.

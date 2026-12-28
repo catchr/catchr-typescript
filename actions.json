@@ -1,0 +1,341 @@
+[
+  {
+    "operation_id": "createAdsAd",
+    "path": "/v1/actions/ads/ad/create",
+    "request": {
+      "platform": "facebook-ads",
+      "source_id": "1",
+      "account_id": "act_111",
+      "parameters": {
+        "name": "Example campaign",
+        "campaign": {
+          "name": "Example campaign"
+        },
+        "ad_group": {
+          "name": "Example campaign"
+        },
+        "budget": {
+          "mode": "amount",
+          "period": "daily",
+          "money": {
+            "amount": "100.00",
+            "currency": "USD"
+          }
+        },
+        "creative": {
+          "headline": "Example headline",
+          "body": "Example ad copy",
+          "destination_url": "https://example.com"
+        },
+        "targeting": {
+          "countries": [
+            "US"
+          ]
+        }
+      },
+      "platformOptions": {
+        "special_ad_categories": [],
+        "budget_level": "ad_set",
+        "is_adset_budget_sharing_enabled": false,
+        "billing_event": "IMPRESSIONS",
+        "destination_type": "WEBSITE",
+        "publisher_platforms": [
+          "facebook"
+        ],
+        "facebook_positions": [
+          "feed"
+        ],
+        "ad_format": "SINGLE_IMAGE",
+        "page_id": "123456789",
+        "image_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "call_to_action": "LEARN_MORE"
+      }
+    },
+    "query": {
+      "stage": [
+        "true"
+      ]
+    },
+    "response": {
+      "status": "staged",
+      "action": "ads.ad.create",
+      "targets": [
+        {
+          "platform": "facebook-ads",
+          "source_id": "1",
+          "account_id": "act_111",
+          "status": "pending"
+        }
+      ],
+      "stage_id": "stg_0123456789abcdef0123456789abcdef",
+      "expires_at": "2027-01-15T12:30:00Z"
+    }
+  },
+  {
+    "operation_id": "updateAdsBudget",
+    "path": "/v1/actions/ads/budget/update",
+    "request": {
+      "platform": "facebook-ads",
+      "source_id": "1",
+      "account_id": "act_111",
+      "parameters": {
+        "budget_id": "42",
+        "money": {
+          "amount": "100.00",
+          "currency": "USD"
+        }
+      },
+      "platformOptions": {
+        "budget_level": "campaign"
+      }
+    },
+    "query": {
+      "stage": [
+        "true"
+      ]
+    },
+    "response": {
+      "status": "staged",
+      "action": "ads.budget.update",
+      "targets": [
+        {
+          "platform": "facebook-ads",
+          "source_id": "1",
+          "account_id": "act_111",
+          "status": "pending"
+        }
+      ],
+      "stage_id": "stg_0123456789abcdef0123456789abcdef",
+      "expires_at": "2027-01-15T12:30:00Z"
+    }
+  },
+  {
+    "operation_id": "createAdsCampaign",
+    "path": "/v1/actions/ads/campaign/create",
+    "request": {
+      "platform": "facebook-ads",
+      "source_id": "1",
+      "account_id": "act_111",
+      "parameters": {
+        "name": "Example campaign",
+        "budget": {
+          "mode": "amount",
+          "period": "daily",
+          "money": {
+            "amount": "100.00",
+            "currency": "USD"
+          }
+        }
+      },
+      "platformOptions": {
+        "special_ad_categories": [],
+        "budget_level": "campaign",
+        "is_adset_budget_sharing_enabled": false
+      }
+    },
+    "query": {
+      "stage": [
+        "true"
+      ]
+    },
+    "response": {
+      "status": "staged",
+      "action": "ads.campaign.create",
+      "targets": [
+        {
+          "platform": "facebook-ads",
+          "source_id": "1",
+          "account_id": "act_111",
+          "status": "pending"
+        }
+      ],
+      "stage_id": "stg_0123456789abcdef0123456789abcdef",
+      "expires_at": "2027-01-15T12:30:00Z"
+    }
+  },
+  {
+    "operation_id": "enableAdsCampaign",
+    "path": "/v1/actions/ads/campaign/enable",
+    "request": {
+      "platform": "facebook-ads",
+      "source_id": "1",
+      "account_id": "act_111",
+      "parameters": {
+        "campaign_id": "42"
+      }
+    },
+    "query": {
+      "stage": [
+        "true"
+      ]
+    },
+    "response": {
+      "status": "staged",
+      "action": "ads.campaign.enable",
+      "targets": [
+        {
+          "platform": "facebook-ads",
+          "source_id": "1",
+          "account_id": "act_111",
+          "status": "pending"
+        }
+      ],
+      "stage_id": "stg_0123456789abcdef0123456789abcdef",
+      "expires_at": "2027-01-15T12:30:00Z"
+    }
+  },
+  {
+    "operation_id": "getAdsCampaign",
+    "path": "/v1/actions/ads/campaign/get",
+    "request": {
+      "platform": "facebook-ads",
+      "source_id": "1",
+      "account_id": "act_111",
+      "parameters": {
+        "campaign_id": "42"
+      }
+    },
+    "query": {},
+    "response": {
+      "status": "succeeded",
+      "action": "ads.campaign.get",
+      "targets": [
+        {
+          "platform": "facebook-ads",
+          "source_id": "1",
+          "account_id": "act_111",
+          "status": "succeeded"
+        }
+      ]
+    }
+  },
+  {
+    "operation_id": "listAdsCampaigns",
+    "path": "/v1/actions/ads/campaign/list",
+    "request": {
+      "platform": "facebook-ads",
+      "source_id": "1",
+      "account_id": "act_111"
+    },
+    "query": {},
+    "response": {
+      "status": "succeeded",
+      "action": "ads.campaign.list",
+      "targets": [
+        {
+          "platform": "facebook-ads",
+          "source_id": "1",
+          "account_id": "act_111",
+          "status": "succeeded"
+        }
+      ]
+    }
+  },
+  {
+    "operation_id": "pauseAdsCampaign",
+    "path": "/v1/actions/ads/campaign/pause",
+    "request": {
+      "platform": "facebook-ads",
+      "source_id": "1",
+      "account_id": "act_111",
+      "parameters": {
+        "campaign_id": "42"
+      }
+    },
+    "query": {
+      "stage": [
+        "true"
+      ]
+    },
+    "response": {
+      "status": "staged",
+      "action": "ads.campaign.pause",
+      "targets": [
+        {
+          "platform": "facebook-ads",
+          "source_id": "1",
+          "account_id": "act_111",
+          "status": "pending"
+        }
+      ],
+      "stage_id": "stg_0123456789abcdef0123456789abcdef",
+      "expires_at": "2027-01-15T12:30:00Z"
+    }
+  },
+  {
+    "operation_id": "updateAdsCampaign",
+    "path": "/v1/actions/ads/campaign/update",
+    "request": {
+      "platform": "facebook-ads",
+      "source_id": "1",
+      "account_id": "act_111",
+      "parameters": {
+        "campaign_id": "42",
+        "name": "Example campaign"
+      }
+    },
+    "query": {
+      "stage": [
+        "true"
+      ]
+    },
+    "response": {
+      "status": "staged",
+      "action": "ads.campaign.update",
+      "targets": [
+        {
+          "platform": "facebook-ads",
+          "source_id": "1",
+          "account_id": "act_111",
+          "status": "pending"
+        }
+      ],
+      "stage_id": "stg_0123456789abcdef0123456789abcdef",
+      "expires_at": "2027-01-15T12:30:00Z"
+    }
+  },
+  {
+    "operation_id": "confirmAction",
+    "path": "/v1/actions/confirm",
+    "request": {
+      "stage_id": "stg_0123456789abcdef0123456789abcdef"
+    },
+    "query": {},
+    "response": {
+      "status": "succeeded",
+      "action": "ads.campaign.pause",
+      "targets": [
+        {
+          "platform": "facebook-ads",
+          "source_id": "1",
+          "account_id": "act_111",
+          "status": "succeeded"
+        }
+      ],
+      "stage_id": "stg_0123456789abcdef0123456789abcdef",
+      "expires_at": "2027-01-15T12:30:00Z"
+    }
+  },
+  {
+    "operation_id": "getActionStatus",
+    "path": "/v1/actions/status",
+    "request": {
+      "stage_id": "stg_0123456789abcdef0123456789abcdef"
+    },
+    "query": {},
+    "response": {
+      "status": "succeeded",
+      "action": "ads.campaign.pause",
+      "targets": [
+        {
+          "platform": "facebook-ads",
+          "source_id": "1",
+          "account_id": "act_111",
+          "status": "succeeded"
+        }
+      ],
+      "stage_id": "stg_0123456789abcdef0123456789abcdef",
+      "expires_at": "2027-01-15T12:30:00Z"
+    }
+  }
+]

@@ -34,6 +34,7 @@ import {
  * @interface Query
  */
 export interface Query {
+    [key: string]: any | any;
     /**
      * One source platform ID from GET /connectors, such as facebook-ads. All accounts must use this platform.
      * @type {string}
@@ -114,10 +115,10 @@ export interface Query {
     offsetTime?: number;
     /**
      * Connector options by ID from GET /connectors/{platform}/source/fields. Use scalar values or lists of scalars for multi-select options. Account and request parameters cannot be overridden.
-     * @type {object}
+     * @type {{ [key: string]: any; }}
      * @memberof Query
      */
-    options?: object;
+    options?: { [key: string]: any; };
 }
 
 
@@ -180,6 +181,7 @@ export function QueryFromJSONTyped(json: any, ignoreDiscriminator: boolean): Que
     }
     return {
 
+
         'platform': json['platform'],
         'accounts': ((json['accounts'] as Array<any>).map(QueryAccountFromJSON)),
         'format': json['format'] == null ? undefined : json['format'],
@@ -207,6 +209,7 @@ export function QueryToJSONTyped(value?: Query | null, ignoreDiscriminator: bool
     }
 
     return {
+
 
         'platform': value['platform'],
         'accounts': ((value['accounts'] as Array<any>).map(QueryAccountToJSON)),

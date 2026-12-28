@@ -11,6 +11,7 @@ README.md
 RELEASE.md
 SECURITY.md
 VERSION
+actions.json
 analytics-response.json
 analytics.json
 assets/catchr.png
@@ -24,6 +25,7 @@ package.json
 query.json
 release.py
 src/generated/apis/AccountsApi.ts
+src/generated/apis/ActionsApi.ts
 src/generated/apis/AnalyticsApi.ts
 src/generated/apis/ConnectorsApi.ts
 src/generated/apis/DestinationsApi.ts
@@ -37,6 +39,11 @@ src/generated/models/AccountList.ts
 src/generated/models/AccountSource.ts
 src/generated/models/ActionCapability.ts
 src/generated/models/ActionDefinition.ts
+src/generated/models/ActionRequest.ts
+src/generated/models/ActionResponse.ts
+src/generated/models/ActionStageReference.ts
+src/generated/models/ActionTarget.ts
+src/generated/models/ActionTargetResult.ts
 src/generated/models/Connector.ts
 src/generated/models/ConnectorAction.ts
 src/generated/models/ConnectorActions.ts

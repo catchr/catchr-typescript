@@ -27,6 +27,7 @@ import {
  * @interface UnifiedFields
  */
 export interface UnifiedFields {
+    [key: string]: any | any;
     /**
      * Accessible active account and source pairs from GET /accounts. All accounts must share one reporting category. The source determines each platform.
      * @type {Array<QueryAccount>}
@@ -53,6 +54,7 @@ export function UnifiedFieldsFromJSONTyped(json: any, ignoreDiscriminator: boole
     }
     return {
 
+
         'accounts': ((json['accounts'] as Array<any>).map(QueryAccountFromJSON)),
     };
 }
@@ -67,6 +69,7 @@ export function UnifiedFieldsToJSONTyped(value?: UnifiedFields | null, ignoreDis
     }
 
     return {
+
 
         'accounts': ((value['accounts'] as Array<any>).map(QueryAccountToJSON)),
     };

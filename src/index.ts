@@ -38,6 +38,46 @@ export class Catchr {
     return new api.AccountsApi(this.config).getAccount(params);
   }
 
+  createAdsAd(body: api.ActionRequest, stage?: boolean): Promise<api.ActionResponse> {
+    return new api.ActionsApi(this.config).createAdsAd({actionRequest: body, stage});
+  }
+
+  updateAdsBudget(body: api.ActionRequest, stage?: boolean): Promise<api.ActionResponse> {
+    return new api.ActionsApi(this.config).updateAdsBudget({actionRequest: body, stage});
+  }
+
+  createAdsCampaign(body: api.ActionRequest, stage?: boolean): Promise<api.ActionResponse> {
+    return new api.ActionsApi(this.config).createAdsCampaign({actionRequest: body, stage});
+  }
+
+  enableAdsCampaign(body: api.ActionRequest, stage?: boolean): Promise<api.ActionResponse> {
+    return new api.ActionsApi(this.config).enableAdsCampaign({actionRequest: body, stage});
+  }
+
+  getAdsCampaign(body: api.ActionRequest): Promise<api.ActionResponse> {
+    return new api.ActionsApi(this.config).getAdsCampaign({actionRequest: body});
+  }
+
+  listAdsCampaigns(body: api.ActionRequest): Promise<api.ActionResponse> {
+    return new api.ActionsApi(this.config).listAdsCampaigns({actionRequest: body});
+  }
+
+  pauseAdsCampaign(body: api.ActionRequest, stage?: boolean): Promise<api.ActionResponse> {
+    return new api.ActionsApi(this.config).pauseAdsCampaign({actionRequest: body, stage});
+  }
+
+  updateAdsCampaign(body: api.ActionRequest, stage?: boolean): Promise<api.ActionResponse> {
+    return new api.ActionsApi(this.config).updateAdsCampaign({actionRequest: body, stage});
+  }
+
+  confirmAction(body: api.ActionStageReference): Promise<api.ActionResponse> {
+    return new api.ActionsApi(this.config).confirmAction({actionStageReference: body});
+  }
+
+  getActionStatus(body: api.ActionStageReference): Promise<api.ActionResponse> {
+    return new api.ActionsApi(this.config).getActionStatus({actionStageReference: body});
+  }
+
   listConnectors(params: api.ListConnectorsRequest = {}): Promise<api.ConnectorList> {
     return new api.ConnectorsApi(this.config).listConnectors(params);
   }

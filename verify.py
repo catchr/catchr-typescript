@@ -22,7 +22,7 @@ INVENTORY = json.loads((ROOT / 'inventory.json').read_text())
 RESPONSES.update({'/v1' + path: body for path, body in INVENTORY.items()})
 
 FB = {'platform': 'facebook-ads', 'name': 'Facebook Ads', 'category': 'ads',
-      'description': 'Campaign performance', 'logo_url': None, 'capabilities': ['source']}
+      'description': 'Campaign performance', 'logo_url': None, 'capabilities': ['source', 'actions']}
 OPTION = {'id': 'attribution_window', 'name': 'Attribution', 'type': 'string', 'multiple': True,
           'default': ['1d_click'], 'required': False, 'description': None,
           'values': [{'value': '1d_click', 'label': '1 day click', 'exclusive': False}]}
@@ -31,6 +31,25 @@ LIMIT = {**OPTION, 'id': 'result_limit', 'type': 'integer', 'default': 1000, 'mu
          'values': [{'value': n, 'label': str(n), 'exclusive': False} for n in (100, 1000)]}
 FIELD = {'id': 'clicks', 'name': 'Clicks', 'description': None, 'kind': 'metric',
          'type': 'number', 'group': None, 'unit': None, 'origin': 'native'}
+ACTION_PARAMETER = {**OPTION, 'id': 'campaign_id', 'name': 'Campaign ID', 'multiple': False,
+                    'default': None, 'required': True, 'values': None}
+ACTION_SCHEMA = {
+    'type': 'object',
+    'properties': {'parameters': {
+        'type': 'object', 'properties': {'campaign_id': {'type': 'string'}},
+        'required': ['campaign_id'], 'additionalProperties': False,
+    }},
+    'required': ['parameters'], 'additionalProperties': False,
+}
+ACTION = {
+    'id': 'ads.campaign.pause', 'name': 'Pause campaign',
+    'description': 'Pause one campaign.', 'parameters': [ACTION_PARAMETER],
+    'platform': 'facebook-ads', 'version': 1, 'kind': 'common',
+    'path': '/v1/actions/ads/campaign/pause', 'command': 'ads campaign pause',
+    'capabilities': {'writes': True, 'preview': True},
+    'input_schema': ACTION_SCHEMA,
+    'result_schema': {'type': 'object', 'additionalProperties': True},
+}
 BASE = '/v1/connectors'
 FB_PATH = BASE + '/facebook-ads'
 REPORT = BASE + '/amazon-ads/source/fields'
@@ -42,8 +61,9 @@ RESPONSES.update({
     SOURCE+'/clicks': {'platform': 'shopify', 'field': FIELD},
     BASE: {'connectors': [FB]},
     FB_PATH: {**FB, 'capabilities': {'source': {'authentication': 'oauth2', 'supports_unified': True,
-              'supports_dynamic_fields': True, 'options': [OPTION, FLAG]}, 'destination': None, 'actions': None}},
-    FB_PATH+'/actions': {'platform': 'facebook-ads', 'operations': []},
+              'supports_dynamic_fields': True, 'options': [OPTION, FLAG]}, 'destination': None,
+              'actions': {'authentication': 'oauth2', 'operations': [ACTION]}}},
+    FB_PATH+'/actions': {'platform': 'facebook-ads', 'operations': [ACTION]},
     BASE+'/ahrefs/source/fields': {'platform': 'ahrefs', 'fields': [FIELD], 'options': [LIMIT],
                                    'pagination': {'limit': 25, 'total': 1, 'next_cursor': None}},
     REPORT: {'platform': 'amazon-ads', 'fields': [FIELD], 'options': [{**OPTION, 'id': 'report', 'multiple': False, 'default': 'SPONSORED_PRODUCTS', 'values': None}],
@@ -71,6 +91,9 @@ UNIFIED_FIELDS = {
         {'id': 'cost_per_click', 'kind': 'metric', 'type': 'number', 'aggregation': 'ratio_of_sums'},
     ],
 }
+ACTIONS = json.loads((ROOT / 'actions.json').read_text())
+ACTIONS_BY_PATH = {item['path']: item for item in ACTIONS}
+ACTIONS_BY_OPERATION = {item['operation_id']: item for item in ACTIONS}
 
 
 FIELDS = {}
@@ -87,6 +110,8 @@ def success(op):
 
 
 class Fixture(BaseHTTPRequestHandler):
+    requests = 0
+
     def field(self):
         path = urlsplit(self.path)
         op = FIELDS.get((self.command, path.path))
@@ -117,9 +142,11 @@ class Fixture(BaseHTTPRequestHandler):
     do_PUT = do_DELETE = field
 
     def do_POST(self):
+        Fixture.requests += 1
         if self.path.startswith('/v1/analytics/custom-fields'):
             return self.field()
-        if self.path not in ('/v1/analytics/query', '/v1/unified/query', '/v1/unified/fields') or self.headers.get_content_type() != 'application/json':
+        path = urlsplit(self.path)
+        if self.headers.get_content_type() != 'application/json':
             return self.send_error(400)
         if self.headers.get('Authorization') != 'Bearer ' + KEY:
             return self.send_error(401)
@@ -129,7 +156,18 @@ class Fixture(BaseHTTPRequestHandler):
             return self.send_error(400)
         if not isinstance(body, dict):
             return self.send_error(400)
-        if self.path == '/v1/unified/fields':
+        action = ACTIONS_BY_PATH.get(path.path)
+        if action is not None:
+            if body != action['request'] or parse_qs(path.query) != action['query']:
+                return self.send_error(400)
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            self.wfile.write(json.dumps(action['response']).encode())
+            return
+        if path.path not in ('/v1/analytics/query', '/v1/unified/query', '/v1/unified/fields'):
+            return self.send_error(400)
+        if path.path == '/v1/unified/fields':
             if body != UNIFIED_SELECTION:
                 return self.send_error(400)
             self.send_response(200)
@@ -156,6 +194,7 @@ class Fixture(BaseHTTPRequestHandler):
         self.wfile.write((csv if fmt == 'csv' else json.dumps(rows)).encode())
 
     def do_GET(self):
+        Fixture.requests += 1
         if self.path.startswith('/v1/analytics/custom-fields'):
             return self.field()
         # Match the gateway: a problem-only Accept header cannot serve a JSON list.
@@ -221,8 +260,11 @@ def build():
 
 
 def test(command, url, *, fixture=False):
-    def call(args, key=KEY, *, body=None):
-        result = subprocess.run(args, capture_output=True, text=True, timeout=120, input=body,
+    def call(args, key=KEY, *, body=None, stdin=None):
+        if body is not None and stdin is not None:
+            raise ValueError('Pass either body or stdin, not both')
+        result = subprocess.run(args, input=stdin if stdin is not None else body,
+                                capture_output=True, text=True, timeout=120,
                                 env=dict(os.environ, CATCHR_API_KEY=key, CATCHR_BASE_URL=url))
         if key in result.stdout + result.stderr:
             raise RuntimeError('Client exposed its API key')
@@ -248,6 +290,44 @@ def test(command, url, *, fixture=False):
         raise RuntimeError(f'Expected 401 on stderr, got {denied.stderr}')
     cli = command[-1] == '--json'
     if cli:
+        requests = Fixture.requests
+        platform_help = call([command[0], 'ads', 'ad', 'create', '--platform', 'google-ads', '--help'])
+        required = [
+            'Required keys: name, campaign, ad_group, budget, creative.',
+            'Required keys: advertising_channel_type, contains_eu_political_advertising, ad_format, '
+            'keywords, additional_headlines, additional_descriptions.',
+            '--advertising-channel-type', '--contains-eu-political-advertising', '--ad-format',
+        ]
+        forbidden = ['--budget-level', '--billing-event', '--page-id', '--image-hash']
+        if (platform_help.returncode or platform_help.stderr or Fixture.requests != requests
+                or not all(item in platform_help.stdout for item in required)
+                or any(item in platform_help.stdout for item in forbidden)):
+            raise RuntimeError('Invalid or online platform-specific action help')
+        if fixture:
+            pause = ACTIONS_BY_OPERATION['pauseAdsCampaign']
+            path = pause['path']
+            targets = [
+                {'platform': 'google-ads', 'source_id': '1', 'account_id': '456789'},
+                {'platform': 'facebook-ads', 'source_id': '2', 'account_id': 'act_111',
+                 'parameters': {'campaign_id': '987'}},
+            ]
+            body = {'parameters': {'campaign_id': '42'}, 'targets': targets}
+            response = {**pause['response'], 'targets': [
+                {**{k: t[k] for k in ('platform', 'source_id', 'account_id')}, 'status': 'pending'}
+                for t in targets
+            ]}
+            argv = [command[0], 'ads', 'campaign', 'pause', '--stage', '--body', '-', '--json']
+            ACTIONS_BY_PATH[path] = {**pause, 'request': body, 'response': response}
+            try:
+                preview = call(argv, stdin=json.dumps(body))
+                if preview.returncode or json.loads(preview.stdout) != response:
+                    raise RuntimeError('Invalid multi-account CLI preview')
+                requests = Fixture.requests
+                targets[1]['platform_options'] = {'invalid': True}
+                if not call(argv, stdin=json.dumps(body)).returncode or Fixture.requests != requests:
+                    raise RuntimeError('CLI silently dropped a target option')
+            finally:
+                ACTIONS_BY_PATH[path] = pause
         human = call(command[:-1])
         quiet = call(command[:-1]+['--quiet'])
         if human.returncode or 'Acme Agency' not in human.stdout or quiet.returncode or quiet.stdout:
@@ -276,8 +356,8 @@ def test(command, url, *, fixture=False):
         if fixture and ('Unlimited' not in human.stdout or 'Search' not in human.stdout):
             raise RuntimeError('Missing usage details')
     for name, args in json.loads(Path('examples.json').read_text()).items():
-        if not fixture and name in ('sourceFields', 'sourceField'):
-            continue  # Synthetic IDs only exist on the fixture server.
+        if not fixture and (name in ('sourceFields', 'sourceField') or name in ACTIONS_BY_OPERATION):
+            continue  # Synthetic accounts and stages belong only to the local fixture.
         op_id = name.split('_', 1)[0]
         stdin = None
         if cli and op_id in FIELD_CASES and '--body' in args:
@@ -298,6 +378,14 @@ def test(command, url, *, fixture=False):
         if result.returncode:
             raise RuntimeError(name + ' ' + result.stderr)
         payload = json.loads(result.stdout)
+        if name in ACTIONS_BY_OPERATION:
+            action = ACTIONS_BY_OPERATION[name]
+            if payload != action['response']:
+                raise RuntimeError(f'{name} returned unexpected action data')
+            denied = call([command[0], *args] if cli else [*command, name], 'invalid-test-key')
+            if not denied.returncode or '401' not in denied.stderr or denied.stdout:
+                raise RuntimeError(f'{name} expected HTTP 401')
+            continue
         if name in ('query_json', 'query_csv', 'unified_query_json', 'unified_query_csv'):
             unified = name.startswith('unified_')
             csv = name.endswith('_csv')
@@ -368,7 +456,11 @@ def test(command, url, *, fixture=False):
             'integerOption': lambda d: d['platform'] == 'ahrefs',
             'fieldOptions': lambda d: d['platform'] == 'facebook-ads' and bool(d['options']),
             'getConnectorDestination': lambda d: d['destination']['authentication'] == 'service_account',
-            'listConnectorActions': lambda d: d['operations'] == [],
+            'listConnectorActions': lambda d: any(
+                item['id'] == 'ads.campaign.pause'
+                and item['input_schema']['properties']['parameters']['required'] == ['campaign_id']
+                and (not fixture or item['input_schema'] == ACTION_SCHEMA)
+                for item in d['operations']),
         }
         if cli and args[0] in ('sources', 'accounts', 'destinations'):
             human = call([command[0], *args])
