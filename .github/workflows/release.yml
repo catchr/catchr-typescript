@@ -35,6 +35,9 @@ jobs:
         run: rustup toolchain install 1.91.1 --profile minimal --component rustfmt,clippy && rustup override set 1.91.1
       - run: python3 verify.py
       - run: python3 release.py
+        # The managed source copy is outside the checkout's rustup override.
+        env:
+          RUSTUP_TOOLCHAIN: '1.91.1'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: candidate-typescript
