@@ -2,6 +2,7 @@ name: Client
 on:
   push:
     branches: [main]
+    tags: ['promote-*']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -9,6 +10,7 @@ permissions:
 
 jobs:
   verify:
+    if: github.ref_type != 'tag'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -22,3 +24,18 @@ jobs:
       - if: hashFiles('Cargo.toml') != ''
         run: rustup toolchain install 1.91.1 --profile minimal --component rustfmt,clippy && rustup override set 1.91.1
       - run: python3 verify.py
+
+  request:
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'promote-')
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Request promotion on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^promote-([0-9]+\.[0-9]+\.[0-9]+)-[0-9]+-[0-9]+$ ]]
+          gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f publish=true -f version="${BASH_REMATCH[1]}" -f request="$GITHUB_REF_NAME"

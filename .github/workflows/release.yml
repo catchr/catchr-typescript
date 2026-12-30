@@ -2,6 +2,9 @@ name: Release
 on:
   workflow_dispatch:
     inputs:
+      request:
+        type: string
+        description: Signed Atome promotion tag (empty for rehearsal)
       publish:
         type: boolean
         default: false
@@ -61,6 +64,18 @@ jobs:
           pattern: candidate-*
           merge-multiple: true
           path: candidate
+      - name: Verify the signed authorization for this exact revision
+        env:
+          REQUEST: ${{ inputs.request }}
+          SIGNER: ${{ vars.CATCHR_PROMOTION_SIGNER }}
+        run: |
+          [[ "$REQUEST" =~ ^promote-[0-9]+\.[0-9]+\.[0-9]+-[0-9]+-[0-9]+$ ]]
+          [[ "$REQUEST" == promote-1.1.0-* ]]
+          git fetch origin "refs/tags/$REQUEST:refs/tags/$REQUEST"
+          printf 'atome %s\n' "${SIGNER:?}" > "$RUNNER_TEMP/allowed"
+          git -c gpg.ssh.allowedSignersFile="$RUNNER_TEMP/allowed" verify-tag "$REQUEST"
+          test "$(git cat-file tag "$REQUEST" | sed -n '3p')" = "tag $REQUEST"
+          test "$(git rev-parse "$REQUEST^{commit}")" = "$GITHUB_SHA"
       - name: Check revision, unused tag and all digests
         env:
           GH_TOKEN: ${{ github.token }}
